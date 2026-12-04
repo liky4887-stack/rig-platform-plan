@@ -9,7 +9,8 @@
   "rig",
   "equipment",
   "interval_hours",
-  "last_service_date"
+  "last_service_date",
+  "asset"
  ],
  "fields": [
   {
@@ -36,6 +37,13 @@
    "fieldtype": "Date",
    "label": "Last service date",
    "reqd": 1
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Asset",
+   "options": "Asset",
+   "description": "Optional ERPNext Asset this rule belongs to (owner-added). Hours still come from signed daily reports, not from the Asset."
   }
  ],
  "permissions": [

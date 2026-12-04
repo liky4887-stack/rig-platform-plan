@@ -41,6 +41,26 @@ def _notify(doc, summary):
             frappe.get_doc({"doctype": "Notification Log", "for_user": user, "type": "Alert", "subject": subject, "document_type": "Automation Report", "document_name": doc.name}).insert(ignore_permissions=True)
 
 
+def _email_pack(summary):
+    """Weekly pack by email to the Rig Approver users. OFF unless the site config key rig_platform_email_pack is 1 (owner decision, OPEN).
+    Needs an outgoing email account on the site; without one, Frappe leaves the mail in the Email Queue. A failure here never blocks the job."""
+    if not frappe.conf.get("rig_platform_email_pack"):
+        return
+    try:
+        from frappe.utils.pdf import get_pdf
+
+        from rig_platform.logic import export
+
+        names = _users_with(rollup.APPROVER)
+        users = frappe.get_all("User", filters={"name": ["in", names]}, fields=["email", "enabled"], limit_page_length=0) if names else []
+        to = export.pack_recipients(users)
+        if not to:
+            return
+        frappe.sendmail(recipients=to, subject="الحزمة الأسبوعية | Weekly management pack", message=export.pack_html(summary), attachments=[{"fname": "weekly-pack.pdf", "fcontent": get_pdf(export.pack_html(summary))}])
+    except Exception:
+        frappe.log_error(title="rig_platform weekly pack email failed")
+
+
 def _observers(summary):
     for path in frappe.get_hooks("rig_platform_rollup_observers") or []:
         try:
@@ -62,6 +82,8 @@ def generate(kind: str, today=None):
     else:
         doc = frappe.get_doc({"doctype": "Automation Report", **values}).insert(ignore_permissions=True)
         _notify(doc, summary)
+    if kind == "Weekly":
+        _email_pack(summary)
     _observers(summary)
     return doc.name
 

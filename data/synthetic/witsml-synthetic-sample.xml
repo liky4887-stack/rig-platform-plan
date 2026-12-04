@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<!-- SYNTHETIC SAMPLE written by the builder. Not from any real well or source. Curve names DEPTH and HKLD are invented for the demo mapping. -->
+<logs xmlns="http://www.witsml.org/schemas/1series"><log><name>SYNTHETIC-1</name><logData>
+<mnemonicList>DEPTH,HKLD,RPM</mnemonicList><unitList>m,kN,rpm</unitList>
+<data>100,200,50</data><data>101,210,55</data><data>102,205,60</data></logData></log></logs>

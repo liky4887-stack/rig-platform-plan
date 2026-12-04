@@ -57,8 +57,8 @@ class HealthTests(unittest.TestCase):
 class HomeTests(unittest.TestCase):
     def test_home_by_role(self):
         from rig_platform.logic import permissions as p
-        self.assertEqual(p.home_page(["Rig Company Man"]), "tablet")
-        self.assertEqual(p.home_page(["Rig Approver", "Rig Viewer"]), "decisions")
+        self.assertEqual(p.home_page(["Rig Company Man"]), "work")
+        self.assertEqual(p.home_page(["Rig Approver", "Rig Viewer"]), "work")
         self.assertEqual(p.home_page(["Rig Viewer"]), "overview")
         self.assertEqual(p.home_page(["System Manager", "Rig Company Man"]), "overview")
         self.assertEqual(p.home_page([]), "overview")

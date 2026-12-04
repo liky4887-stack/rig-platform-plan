@@ -29,8 +29,9 @@ def spares():
 
 
 def maintenance_rules():
-    rules = frappe.get_all("Maintenance Rule", fields=["name", "rig", "equipment", "interval_hours", "last_service_date"], limit_page_length=0)
+    rules = frappe.get_all("Maintenance Rule", fields=["name", "rig", "equipment", "interval_hours", "last_service_date", "asset"], limit_page_length=0)
     for r in rules:
+        r["asset_name"] = (frappe.db.get_value("Asset", r["asset"], "asset_name") if r.get("asset") else None)
         reps = frappe.get_all("Daily Report", filters={"docstatus": 1, "rig": r["rig"], "report_date": [">", r["last_service_date"]]}, fields=["total_daywork"], limit_page_length=0)
         r["hours_since"] = round(sum(float(x["total_daywork"] or 0) for x in reps), 2)
     return rules
