@@ -29,12 +29,12 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     await sleep(800);
     debug.push("lang/dir " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));
     debug.push("enabled nav buttons " + (await page.evaluate(() => [...document.querySelectorAll(".nav button")].map((b) => b.textContent + (b.disabled ? "(off)" : "")).join(" | "))));
-    await page.screenshot({ path: OUT + "/first-view-ar.png" });
+    await page.screenshot({ fullPage: true, path: OUT + "/first-view-ar.png" });
     const shot = async (idx, name) => {
       const ok = await page.evaluate((i) => { const b = document.querySelectorAll(".nav button")[i]; if (!b || b.disabled) return false; b.click(); return true; }, idx);
       if (!ok) { debug.push("skipped " + name + " (button disabled)"); return; }
       await sleep(500);
-      await page.screenshot({ path: OUT + "/" + name + ".png" });
+      await page.screenshot({ fullPage: true, path: OUT + "/" + name + ".png" });
     };
     const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"], [15, "work"]];
     for (const [i, n] of PAGES) {
@@ -55,7 +55,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       const rep = await page.evaluate(async () => (await (await fetch("/api/resource/Daily Report?fields=" + encodeURIComponent('["name"]') + "&limit_page_length=1")).json()).data);
       await page.goto(BASE + "/printview?doctype=Daily%20Report&name=" + encodeURIComponent(rep[0].name) + "&format=Rig%20Daily%20Report%20AR&no_letterhead=1", { waitUntil: "networkidle2" });
       await sleep(800);
-      await page.screenshot({ path: OUT + "/print-daily-report-ar.png" });
+      await page.screenshot({ fullPage: true, path: OUT + "/print-daily-report-ar.png" });
       debug.push("print view text: " + (await page.evaluate(() => document.body.innerText)).replace(/\n/g, " | ").slice(0, 300));
       await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
       await page.waitForSelector(".nav button");
@@ -78,7 +78,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     await sleep(1500);
     const cmw = await page.evaluate(() => document.querySelector(".main").innerText);
     debug.push("company man landing: " + cmw.replace(/\n/g, " | ").slice(0, 250));
-    await page.screenshot({ path: OUT + "/work-companyman-ar.png" });
+    await page.screenshot({ fullPage: true, path: OUT + "/work-companyman-ar.png" });
     if (!/\u062f\u0648\u0631: \u0645\u062f\u064a\u0631 \u0627\u0644\u0645\u0648\u0642\u0639/.test(cmw)) throw new Error("company man did not land on the work page");
     await page.waitForSelector(".nav button");
     await shot(7, "tablet-ar-empty");
@@ -99,7 +99,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     debug.push("photo line: " + (await page.evaluate(() => (document.getElementById("tb-photo-n") || {}).textContent)));
     await page.click("#b-save");
     await sleep(2500);
-    await page.screenshot({ path: OUT + "/tablet-ar-sent.png" });
+    await page.screenshot({ fullPage: true, path: OUT + "/tablet-ar-sent.png" });
     debug.push("tablet message: " + (await page.evaluate(() => (document.getElementById("tb-msg") || {}).textContent)));
     const found = await page.evaluate(async () => {
       const r = await fetch("/api/resource/Daily Report?filters=" + encodeURIComponent(JSON.stringify([["client_id", "like", "tab-%"]])) + "&fields=" + encodeURIComponent(JSON.stringify(["name", "docstatus", "rig", "report_date", "client_id"])));
@@ -127,20 +127,20 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     const it = await page.evaluate(() => document.querySelector(".main").innerText);
     debug.push("import check text: " + it.replace(/\n/g, " | ").slice(-200));
     if (/Server answered|exception|Traceback|Not permitted/.test(it) || !/1/.test(it)) throw new Error("import check did not report a valid file");
-    await page.screenshot({ path: OUT + "/import-checked-ar.png" });
+    await page.screenshot({ fullPage: true, path: OUT + "/import-checked-ar.png" });
     await page.evaluate(() => { const ta = document.getElementById("wi-text"); ta.value = '<logs xmlns="http://www.witsml.org/schemas/1series"><log><name>CI sample</name><logData><mnemonicList>DEPTH,HKLD</mnemonicList><unitList>m,kN</unitList><data>100,200</data><data>101,210</data></logData></log></logs>'; ta.dispatchEvent(new Event("input")); document.getElementById("wi-run").click(); });
     await sleep(1200);
     const wt = await page.evaluate(() => document.querySelector(".main").innerText);
     debug.push("witsml text: " + wt.replace(/\n/g, " | ").slice(-300));
     if (!/DEPTH/.test(wt) || !/101/.test(wt)) throw new Error("witsml preview did not show the curves");
     await page.evaluate(() => document.getElementById("wi-run").scrollIntoView());
-    await page.screenshot({ path: OUT + "/import-witsml-ar.png" });
+    await page.screenshot({ fullPage: true, path: OUT + "/import-witsml-ar.png" });
     await page.evaluate(() => document.querySelectorAll(".nav button")[16].click());
     await sleep(1000);
     const au = await page.evaluate(() => document.querySelector(".main").innerText);
     debug.push("audit text: " + au.replace(/\n/g, " | ").slice(0, 300));
     if (/Server answered|Not permitted/.test(au) || !/\u0633\u062c\u0644 \u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a/.test(au)) throw new Error("change log page did not load for the System Manager");
-    await page.screenshot({ path: OUT + "/audit-ar.png" });
+    await page.screenshot({ fullPage: true, path: OUT + "/audit-ar.png" });
     // client portal: a client-only user sees one nav item and only client-visible documents
     await page.deleteCookie(...(await page.cookies()));
     const lg3 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.client@test.example.com", pwd: "ci-throwaway-1" }) })).status);
@@ -150,12 +150,12 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     await sleep(1500);
     const cl = await page.evaluate(() => ({ nav: document.querySelectorAll(".nav button").length, text: document.querySelector(".main").innerText }));
     debug.push("client nav " + cl.nav + " text: " + cl.text.replace(/\n/g, " | ").slice(0, 300));
-    await page.screenshot({ path: OUT + "/documents-client-ar.png" });
+    await page.screenshot({ fullPage: true, path: OUT + "/documents-client-ar.png" });
     if (cl.nav !== 1 || !/DEMO procedure/.test(cl.text) || /internal inspection/.test(cl.text)) throw new Error("client portal did not show exactly the client-visible documents");
   } catch (e) {
     failed = e;
     debug.push("FAILED " + e.message);
-    try { await page.screenshot({ path: OUT + "/debug.png" }); } catch (_) {}
+    try { await page.screenshot({ fullPage: true, path: OUT + "/debug.png" }); } catch (_) {}
     try {
       debug.push("url " + page.url());
       debug.push("title " + (await page.title()));
