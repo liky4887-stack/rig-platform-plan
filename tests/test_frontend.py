@@ -17,7 +17,7 @@ class FrontendTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_node_suite(self):
-        r = subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "model.test.js"), str(ROOT / "tests" / "js" / "offline.test.js")], capture_output=True, text=True)
+        r = subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "model.test.js"), str(ROOT / "tests" / "js" / "offline.test.js"), str(ROOT / "tests" / "js" / "photos.test.js")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_page_is_rtl_arabic_first_and_loads_scripts_in_order(self):

@@ -72,6 +72,9 @@ def seed_ci_demo():
     if not frappe.db.exists("Spare Part", "DEMO-FILTER"):
         frappe.get_doc({"doctype": "Spare Part", "part_code": "DEMO-FILTER", "part_name": "Demo filter", "rig": "DEMO-1", "on_hand": 1, "reorder_level": 3, "unit_cost": 40}).insert(ignore_permissions=True)
         frappe.get_doc({"doctype": "Spare Part", "part_code": "DEMO-SEAL", "part_name": "Demo seal", "rig": "DEMO-2", "on_hand": 12, "reorder_level": 4}).insert(ignore_permissions=True)
+    for field, mn in (("Depth", "DEPTH"), ("Hook load", "HKLD")):  # DEMO mapping for the synthetic sample only, not a real source's names
+        if not frappe.db.exists("WITSML Curve Map", field):
+            frappe.get_doc({"doctype": "WITSML Curve Map", "platform_field": field, "mnemonic": mn}).insert(ignore_permissions=True)
     if not frappe.db.exists("Maintenance Rule", {"equipment": "DEMO-PUMP"}):
         frappe.get_doc({"doctype": "Maintenance Rule", "rig": "DEMO-1", "equipment": "DEMO-PUMP", "interval_hours": 8, "last_service_date": "2027-04-01"}).insert(ignore_permissions=True)
         frappe.get_doc({"doctype": "Maintenance Rule", "rig": "DEMO-2", "equipment": "DEMO-TOPDRIVE", "interval_hours": 500, "last_service_date": "2027-04-01"}).insert(ignore_permissions=True)

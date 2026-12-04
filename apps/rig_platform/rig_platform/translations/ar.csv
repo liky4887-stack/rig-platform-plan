@@ -141,3 +141,11 @@ Visible to the client,ظاهرة للعميل
 Weekly,أسبوعي
 Well No. / Well Name,رقم البئر / اسم البئر
 Well control,التحكم في البئر
+Asset,الأصل
+Depth,العمق
+Hook load,حمل الخطاف
+Platform field,حقل المنصة
+Pump pressure,ضغط المضخة
+Rotary speed,سرعة الدوران
+WITSML Curve Map,ربط منحنيات WITSML
+WITSML mnemonic,اسم منحنى WITSML

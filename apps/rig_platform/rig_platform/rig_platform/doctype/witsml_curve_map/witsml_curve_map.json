@@ -1,0 +1,64 @@
+{
+ "doctype": "DocType",
+ "name": "WITSML Curve Map",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "track_changes": 1,
+ "autoname": "field:platform_field",
+ "naming_rule": "By fieldname",
+ "field_order": [
+  "platform_field",
+  "mnemonic"
+ ],
+ "fields": [
+  {
+   "fieldname": "platform_field",
+   "fieldtype": "Select",
+   "label": "Platform field",
+   "options": "Depth\nHook load\nRotary speed\nPump pressure",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mnemonic",
+   "fieldtype": "Data",
+   "label": "WITSML mnemonic",
+   "reqd": 1,
+   "description": "Curve name in the owner's WITSML source. No default is shipped (OPEN)."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

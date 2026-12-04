@@ -86,3 +86,21 @@ def summarize(text: str) -> dict:
                         c["last"] = n
         out.append({"name": name, "rows": rows_total, "curves": curves or []})
     return {"logs": out}
+
+
+def apply_map(summary: dict, mapping: dict) -> list:
+    """mapping: {platform_field: mnemonic}. For each platform field, the first log that has the curve gives min, max and last as written in the file.
+    No unit conversion (the unit is shown as given). A field with no mapping or no matching curve is reported as not found, never guessed."""
+    out = []
+    for field, mn in mapping.items():
+        hit = None
+        for log in summary.get("logs", []):
+            for c in log["curves"]:
+                if c["mnemonic"].lower() == (mn or "").strip().lower() and c["numeric"]:
+                    hit = c
+                    break
+            if hit:
+                break
+        out.append({"platform_field": field, "mnemonic": mn, "found": bool(hit), "unit": hit["unit"] if hit else None,
+                    "min": hit["min"] if hit else None, "max": hit["max"] if hit else None, "last": hit["last"] if hit else None})
+    return out
