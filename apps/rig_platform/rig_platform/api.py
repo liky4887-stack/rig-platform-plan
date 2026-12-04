@@ -77,10 +77,7 @@ def automation_overview() -> dict:
     """Latest Daily and Weekly roll-up for the self-service page (read-only)."""
     import json
 
-    if frappe.session.user == "Guest":
-        from rig_platform.logic.messages import translate
-
-        frappe.throw(translate("Login required", getattr(frappe.local, "lang", "ar") or "ar"), frappe.PermissionError)
+    _login_required()
     out = {"can_run": bool(_roles() & {"Rig Approver", "System Manager"})}
     for kind in ("Daily", "Weekly"):
         rows = frappe.get_list("Automation Report", filters={"report_type": kind}, fields=["name", "period_start", "period_end", "generated_on", "summary"], order_by="period_end desc", limit_page_length=1)
@@ -100,11 +97,18 @@ def run_rollup(kind: str) -> dict:
     return {"name": jobs.generate(kind)}
 
 
-def _login_required():
+def _login_required(allow_client: bool = False):
+    """Login needed. A client-only user (Rig Client alone) is refused everywhere except where allow_client is set: the internal pages read with get_all,
+    which ignores row permissions, so the guard must be here."""
     if frappe.session.user == "Guest":
         from rig_platform.logic.messages import translate
 
         frappe.throw(translate("Login required", getattr(frappe.local, "lang", "ar") or "ar"), frappe.PermissionError)
+    if not allow_client:
+        from rig_platform.logic import permissions
+
+        if permissions.is_client_only(_roles()):
+            frappe.throw("Not permitted", frappe.PermissionError)
 
 
 @frappe.whitelist()
@@ -149,7 +153,7 @@ def create_invoice_draft(customer: str, item_code: str, company: str) -> dict:
 @frappe.whitelist()
 def my_home() -> dict:
     """Landing page for the signed-in user by role (logic/permissions.home_page)."""
-    _login_required()
+    _login_required(allow_client=True)
     from rig_platform.logic import permissions
 
     return {"home": permissions.home_page(_roles()), "can_import": "System Manager" in _roles(), "client_only": permissions.is_client_only(_roles())}
@@ -277,7 +281,7 @@ def weekly_pack_pdf():
 @frappe.whitelist()
 def documents_overview() -> dict:
     """Controlled documents with status as of today. A client-only user gets only client-visible rows and no internal fields (logic/docs.py)."""
-    _login_required()
+    _login_required(allow_client=True)
     from rig_platform.logic import docs, permissions
 
     client = permissions.is_client_only(_roles())
@@ -297,3 +301,29 @@ def witsml_preview(text: str) -> dict:
         return {"ok": True, **witsml.summarize(text)}
     except witsml.WitsmlError as e:
         return {"ok": False, "error": str(e), "logs": []}
+
+
+@frappe.whitelist()
+def my_work() -> dict:
+    """Short list for the signed-in user's role from a fresh roll-up calculation (not stored, not notified). Select only (logic/work.py)."""
+    _login_required()
+    from rig_platform import jobs
+    from rig_platform.logic import work
+
+    today = frappe.utils.getdate(frappe.utils.nowdate())
+    return work.select(jobs._gather("Daily", today), _roles())
+
+
+@frappe.whitelist()
+def export_reports_xlsx():
+    """All daily reports as an Excel file (stdlib writer, logic/xlsx.py)."""
+    _login_required()
+    from rig_platform.logic import xlsx
+
+    cols = ["name", "rig", "report_date", "tour", "tour_start", "tour_end", "total_daywork", "docstatus", "signed_by", "fingerprint"]
+    rows = frappe.get_list("Daily Report", fields=cols, order_by="report_date desc", limit_page_length=0)
+    for r in rows:
+        r["docstatus"] = {0: "Draft", 1: "Signed", 2: "Cancelled"}.get(r["docstatus"], r["docstatus"])
+        for k in ("report_date", "tour_start", "tour_end", "name"):
+            r[k] = str(r[k]) if r.get(k) is not None else None
+    _download("daily-reports.xlsx", xlsx.build(cols, rows), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

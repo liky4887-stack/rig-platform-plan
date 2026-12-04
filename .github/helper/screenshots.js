@@ -36,7 +36,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       await sleep(500);
       await page.screenshot({ path: OUT + "/" + name + ".png" });
     };
-    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"]];
+    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"], [15, "work"]];
     for (const [i, n] of PAGES) {
       await shot(i, n + "-ar");
       const txt = await page.evaluate(() => document.querySelector(".main").innerText);
@@ -45,6 +45,8 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "automation" && !document_has(txt)) throw new Error("automation page did not show the boundary line and an alert row");
       if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
       if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-csv") && !!document.querySelector(".xml-link")))) throw new Error("reports page shows no CSV or XML export link");
+      if (n === "work" && !/\u0645\u0647\u0627\u0645\u064a/.test(txt)) throw new Error("work page did not render");
+      if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-xlsx")))) throw new Error("reports page shows no Excel link");
       if (n === "documents" && !/DEMO/.test(txt)) throw new Error("documents page shows no demo document");
       if (n === "health" && !/\d/.test(txt)) throw new Error("health page shows no check value");
       if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
@@ -72,6 +74,12 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     await page.waitForSelector(".nav button", { timeout: 20000 });
     await page.evaluate(() => { localStorage.setItem("rig_lang", "ar"); localStorage.removeItem("rig_queue"); });
     await page.reload({ waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button");
+    await sleep(1500);
+    const cmw = await page.evaluate(() => document.querySelector(".main").innerText);
+    debug.push("company man landing: " + cmw.replace(/\n/g, " | ").slice(0, 250));
+    await page.screenshot({ path: OUT + "/work-companyman-ar.png" });
+    if (!/\u062f\u0648\u0631: \u0645\u062f\u064a\u0631 \u0627\u0644\u0645\u0648\u0642\u0639/.test(cmw)) throw new Error("company man did not land on the work page");
     await page.waitForSelector(".nav button");
     await shot(7, "tablet-ar-empty");
     await page.evaluate(() => {

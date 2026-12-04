@@ -53,15 +53,15 @@ def allowed(doctype: str, role: str, right: str) -> bool:
 
 
 def home_page(roles) -> str:
-    """Role-based home (owner-added, roadmap C3). The company man lands on the tablet form, the approver on decisions, others on the overview.
+    """Role-based home (owner-added, roadmap C3). The company man and the approver land on their short list (work page), others on the overview.
     A landing choice only, not a permission: every page still checks its own access. The first matching role wins (company man before approver)."""
     roles = set(roles or ())
     if is_client_only(roles):
         return "documents"
     if COMPANY_MAN in roles and ADMIN not in roles:
-        return "tablet"
+        return "work"
     if APPROVER in roles and ADMIN not in roles:
-        return "decisions"
+        return "work"
     return "overview"
 
 

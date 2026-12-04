@@ -216,3 +216,42 @@ class TestClientPortalAndWitsml(IntegrationTestCase):
         r = api.witsml_preview("<logs><log><logData><mnemonicList>A</mnemonicList><data>5</data></logData></log></logs>")
         self.assertEqual((r["ok"], r["logs"][0]["curves"][0]["last"]), (True, 5.0))
         self.assertEqual(api.witsml_preview("<a>")["error"], "bad_xml")
+
+
+class TestWorkXlsxEmail(IntegrationTestCase):
+    def test_my_work_for_administrator_lists_everything(self):
+        w = api.my_work()
+        self.assertEqual(w["role"], "viewer")  # Administrator holds none of the two internal roles: read-only full view
+        self.assertIn("alerts", w)
+
+    def test_xlsx_export_is_a_zip_with_the_sheet(self):
+        import io
+        import zipfile
+
+        _rig()
+        _signed_report("2027-06-09", "Tour 1", [("00:00:00", "06:00:00", 2)])
+        api.export_reports_xlsx()
+        z = zipfile.ZipFile(io.BytesIO(frappe.response["filecontent"]))
+        self.assertIn(b"TEST-RIG-OWN", z.read("xl/worksheets/sheet1.xml"))
+
+    def test_weekly_email_is_off_by_default(self):
+        before = frappe.db.count("Email Queue")
+        jobs.generate("Weekly")
+        self.assertEqual(frappe.db.count("Email Queue"), before)
+
+
+class TestClientCannotReadInternalApis(IntegrationTestCase):
+    def test_client_only_user_is_refused_by_internal_endpoints(self):
+        email = "test.client2@test.example.com"
+        if not frappe.db.exists("User", email):
+            u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Test Client 2", "send_welcome_email": 0, "enabled": 1}).insert(ignore_permissions=True)
+            u.add_roles("Rig Client")
+        frappe.set_user(email)
+        try:
+            for fn in (api.npt_summary, api.operations_overview, api.automation_overview, api.system_health, api.my_work):
+                with self.assertRaises(frappe.PermissionError, msg=fn.__name__):
+                    fn()
+            self.assertTrue(api.my_home()["client_only"])  # allowed on purpose
+            self.assertIn("rows", api.documents_overview())  # allowed on purpose
+        finally:
+            frappe.set_user("Administrator")
