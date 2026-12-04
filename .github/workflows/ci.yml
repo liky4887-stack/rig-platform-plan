@@ -56,10 +56,21 @@ jobs:
           cd "$HOME/pilot/benches/frappe-bench"
           # a clean site: the test site holds leftovers from the tests, which would break the 12-rig check
           pilot new-site shot_site --admin-password admin --apps frappe payments erpnext rig_platform --skip-assets
+          # assets: the install used --skip-assets, so build and link them, then check the page's files answer 200
+          pilot build --apps frappe || true
+          pilot build --apps rig_platform --force || true
+          if [ ! -e sites/assets/rig_platform ]; then
+            mkdir -p sites/assets
+            ln -s "$PWD/apps/rig_platform/rig_platform/public" sites/assets/rig_platform
+          fi
+          ls -la sites/assets | head -20
           pilot frappe --site shot_site set-config -p allow_tests True
           pilot frappe --site shot_site execute rig_platform.setup.demo.seed_ci_demo
           echo '127.0.0.1 shot_site' | sudo tee -a /etc/hosts
           curl --fail --silent --show-error --retry 40 --retry-connrefused --retry-delay 2 -H 'Host: shot_site' http://127.0.0.1:8000/api/method/ping
+          for f in js/i18n.js js/model.js js/app.js css/rig.css data/schedule.json; do
+            echo "asset $f -> $(curl -s -o /dev/null -w '%{http_code}' -H 'Host: shot_site' http://127.0.0.1:8000/assets/rig_platform/$f)"
+          done
           cd "$GITHUB_WORKSPACE"
           npm install --no-save puppeteer-core
           BASE=http://shot_site:8000 OUT="$GITHUB_WORKSPACE/screenshots" node .github/helper/screenshots.js
