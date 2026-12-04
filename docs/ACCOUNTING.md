@@ -1,0 +1,46 @@
+# Accounting: what exists and how far it is proven (as of v32)
+
+Labels: MEASURED = an Actions run page for the same SHA showed it (relayed by main). LOCAL = unit tests here only. UNMEASURED = built, no real-site run yet. OPEN = needs the owner. INFERENCE = my reasoning.
+
+## Proof levels
+- MEASURED: everything in v27 (merged to main at 354ce84; v17 run 47365986556 was the first green). This covers the 12-rig setup flow, overview, fleet, reports, proposals, schedule, decisions, billing, automation, KPI, operations, health, import, documents, client portal landing, Arabic and English screenshots.
+- v28 real site: RED once (Administrator resolved as company man), fixed in v32 with a test. Everything else in v28 passed per main (screenshots OK). v32 is in CI, no result yet.
+- UNMEASURED until a run says otherwise: v29 offline photos, v30 (quality, change log, photos on list and print, backup test), v31 (asset link, WITSML curve map), v32 fix.
+- Plan v3.12 itself is not in our files (OPEN). The review file is a review, not the plan.
+
+## DocTypes (18)
+Automation Report, Code Class, Controlled Document, Copilot Proposal, Crew Certificate, Daily Report (+ Activity, Crew child tables), HSE Incident, IADC Code, Maintenance Rule, Rate Tier, Repair Log, Rig, Rig Hours Entry, Rig Status Change, Spare Part, WITSML Curve Map. Roles: three internal roles plus Rig Client (no desk access, read-only, client-visible documents only). The real role list is OPEN.
+
+## Pages (17, index 0 to 16)
+flow, overview, fleet, reports, proposals, schedule, decisions, tablet, billing, automation, kpi, operations, health, import, documents, work, audit.
+
+## Items
+| Item | Status | Open |
+|---|---|---|
+| Setup flow, overview, fleet, reports, proposals, schedule, decisions | MEASURED (v27) | Rig list, rates, tiers (OPEN) |
+| Signing, locked reports, reopen reason, audit trail | MEASURED (v27) | Offline signing (L59) owner-pending, not built |
+| NPT and IADC codes | MEASURED (v27) | Code Class mapping, sub-codes (OPEN) |
+| Billing, invoice drafts (never submitted) | MEASURED (v27) | Customer, item, company (OPEN) |
+| Maintenance, spares, certificates, HSE, repairs, KPI | MEASURED (v27) | Run-hours source, D10 thresholds (OPEN) |
+| Documents and client portal | MEASURED (v27, landing fix) | Real client list (OPEN) |
+| Import wizard, WITSML preview, health page | MEASURED (v27) | |
+| My work page, Excel export, opt-in pack email | v28 passed except the admin role bug; fix in v32 UNMEASURED | Email account for the pack (OPEN) |
+| Offline photos | UNMEASURED (v29) | Likely failures: request.files, File insert for int names, IndexedDB in headless Chrome |
+| Data quality, change log, photos on list and print | UNMEASURED (v30) | Print format Jinja is the likeliest failure; read access is not logged |
+| Backup drill | Backup half test UNMEASURED; restore half procedure NOT measured | Run once on a copy site |
+| Asset link on Maintenance Rule | UNMEASURED (v31) | Hours still from signed reports |
+| WITSML curve map | UNMEASURED (v31); demo mapping and sample are SYNTHETIC | Real curve names need an owner sample |
+| BI tools hosting | NOT MEASURED, docs/BI_DEPLOY.md only | Which tool (OPEN) |
+| IADC DDR XML XSD check | NOT built | The XSD is behind a download form; owner or main must fetch it |
+
+## Known cosmetic items
+Sixth KPI card wraps; long Gantt labels clip; plan text stays in English (from the review, flagged).
+
+## Hardening done in this pass
+- Admin role resolution decided before role checks (v32).
+- Client-only users refused by every internal API (permanent guard test, v28).
+- Automation boundary: no code path signs a report or approves a proposal or decision.
+
+## Corrections to earlier reports
+- The v15 test count was 133, not 134.
+- The branch README was replaced by the package README.

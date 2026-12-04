@@ -39,8 +39,8 @@ every release passes a gate; permissions come from Frappe roles and user permiss
 
 ## 3. Stages
 
-Each stage ends with tests run locally and the result recorded. "Real run" means a run on a real ERPNext site; we have no
-MariaDB, Redis or bench in this environment (MEASURED: not found on PATH), so no stage claims that. CI green is claimed only from the
+Each stage ends with tests run locally and the result recorded. "Real run" means a run on a real ERPNext site; this build environment has no
+MariaDB, Redis or bench (MEASURED: not found on PATH), so real-site results come only from the CI runs relayed by main. CI green is claimed only from the
 Actions run page.
 
 | Stage | Deliverable | Source lines | Verification |
@@ -48,10 +48,11 @@ Actions run page.
 | S0 | Review-driven toolkit: source reader, cost model (F1), schedule checker (F2, F3, F21), decision register, Dec 7 checklist, findings F1 to F28, gaps | L38 to L416 | 44+ unit tests, recomputed totals against the review |
 | S1 | This plan, traceability matrix, gaps list, generated status report | all | tests that every cited number sits on its cited line |
 | S2 | `rig_platform/logic`: pure Python domain rules, no Frappe import | L42, L58 to L60, L112, L125, L128, L133, L153 | unit tests |
-| S3 | `rig_platform` Frappe custom app, R1 slice: DocType JSON, thin controllers, roles | L58 to L60, L111 | JSON schema checks and logic tests. NOT loaded into Frappe |
+| S3 | `rig_platform` Frappe custom app, R1 slice: DocType JSON, thin controllers, roles | L58 to L60, L111 | JSON schema checks and logic tests. Since v17 the app is also installed and tested on a real Frappe v16 + ERPNext v16 site in CI; a claim of MEASURED needs the Actions run page of the same SHA |
 | S4 | Copilot proposal rules (no self-approval, AI-drafted mark, server-stamped requester) as logic and DocType | L49, L112 | unit tests |
 | S5 | Release gate model (R1 gate checklist, wave planner), report generation | L153, L81, L92 | unit tests |
-| S6 | Final accounting report to the owner | | |
+| S6 | Final accounting report to the owner | | docs/ACCOUNTING.md (this pass) |
+| S7 | Owner-added modules (docs/OWNER_ADDED.md, docs/ROADMAP.md B, C, D): 18 DocTypes, 17 pages, Arabic-first UI, offline tablet and photos, documents and client role, WITSML preview and curve map, quality, change log | owner messages, not review lines | local tests plus real-site tests and screenshots per CI run |
 
 S2 rules, each from the review:
 1. Rig status is one of operating, being prepared, idle (L42). A rig is always in exactly one state.

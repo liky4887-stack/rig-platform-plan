@@ -147,3 +147,8 @@ def pack_html(s: dict) -> str:
         f"<h3>حالات الحفارات | Rig status</h3>{TABLE}{mix}</table>"
         f'<h3>الفوترة | Billing</h3><p>ساعات | Hours: {escape(str(b.get("total_hours")))} &nbsp; المبلغ | Amount: {escape(str(amount))} &nbsp; صفوف بلا سعر | Rows without rate: {escape(str(b.get("rows_without_rate")))}</p>'
         f'<p style="font-size:12px">البيانات كما هي في الموقع | Data is whatever the site holds. {escape(str(s.get("as_of")))}</p></div>')
+
+
+def pack_recipients(users):
+    """Enabled users with a real email address, sorted, no duplicates."""
+    return sorted({u["email"] for u in users if u.get("email") and u.get("enabled", 1) and "@" in u["email"]})

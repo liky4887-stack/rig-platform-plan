@@ -22,3 +22,9 @@ Every number or rule cites a line of the review as `L<n>`. Labels: MEASURED (com
 
 ## Rules
 Nothing merges to main without the owner's written approval. Feature branches only. Open items are listed in `docs/PLAN.md` section 5; placeholders (`app_email`, `app_license`, roles, rates, rig list) are marked OPEN in the code.
+
+## Current state (v32)
+- `docs/ACCOUNTING.md`: every item with status BUILT / UNMEASURED / MEASURED / OPEN. Read this first.
+- `docs/ROADMAP.md`: everything added to the plan, none deleted. `docs/OWNER_ADDED.md`: owner scope. `docs/BI_DEPLOY.md`, `docs/BACKUP_DRILL.md`: procedures, NOT measured.
+- UI: Arabic first (RTL), English switch. Automation never signs a report and never approves a proposal or decision.
+- Real-site proof: the CI job `real-site` and its artifact `real-site-screenshots`. Local tests do not prove it.

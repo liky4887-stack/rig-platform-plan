@@ -17,6 +17,8 @@ HTML = """
     <tr><th>من</th><th>إلى</th><th>رمز العملية</th><th>ملاحظات</th></tr>
     {% for a in doc.activities %}<tr><td dir="ltr">{{ a.start_time }}</td><td dir="ltr">{{ a.end_time }}</td><td>{{ a.operation_code }}</td><td>{{ a.remarks or "" }}</td></tr>{% endfor %}
   </table>
+  {% set photos = frappe.get_all("File", filters={"attached_to_doctype": "Daily Report", "attached_to_name": doc.name | string}, pluck="file_name") %}
+  <p>الصور المرفقة | Attached photos: {{ photos | length }}{% if photos %} <span dir="ltr">({{ photos | join(", ") }})</span>{% endif %}</p>
   <p style="margin-top:14px">التوقيع | Signed by: {{ doc.signed_by or "-" }} &nbsp; بصمة | Fingerprint: <code dir="ltr">{{ doc.fingerprint or "-" }}</code></p>
 </div>
 """

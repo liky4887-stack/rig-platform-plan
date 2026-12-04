@@ -73,3 +73,18 @@ class ClientRoleTests(unittest.TestCase):
         self.assertEqual({k for k, v in row.items() if v == 1}, {"read"})
         self.assertTrue(P.client_may_read_document({"client_visible": 1}))
         self.assertFalse(P.client_may_read_document({"client_visible": 0}))
+
+
+class PhotoRuleTests(unittest.TestCase):
+    JPG = b"\xff\xd8\xff\xe0" + b"0" * 100
+
+    def test_rules(self):
+        from rig_platform.logic import photos as ph
+        self.assertEqual(ph.check("tab-abc-1", 0, self.JPG, []), "ok")
+        self.assertEqual(ph.check("tab-abc-1", 0, self.JPG, ["tab-abc-1-0.jpg"]), "duplicate")  # a resend is harmless
+        self.assertEqual(ph.check("tab-abc-1", 5, self.JPG, []), "bad_slot")
+        self.assertEqual(ph.check("tab-abc-1", "x", self.JPG, []), "bad_slot")
+        self.assertEqual(ph.check("../etc", 0, self.JPG, []), "bad_client")
+        self.assertEqual(ph.check("tab-abc-1", 0, b"GIF89a", []), "not_jpeg")
+        self.assertEqual(ph.check("tab-abc-1", 0, self.JPG + b"0" * ph.MAX_BYTES, []), "too_big")
+        self.assertEqual(ph.check("tab-abc-1", 4, self.JPG, [f"tab-abc-1-{i}.jpg" for i in range(4)] + ["other.jpg"]), "too_many")
