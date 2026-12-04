@@ -152,7 +152,7 @@ def my_home() -> dict:
     _login_required()
     from rig_platform.logic import permissions
 
-    return {"home": permissions.home_page(_roles()), "can_import": "System Manager" in _roles()}
+    return {"home": permissions.home_page(_roles()), "can_import": "System Manager" in _roles(), "client_only": permissions.is_client_only(_roles())}
 
 
 @frappe.whitelist()
@@ -272,3 +272,28 @@ def weekly_pack_pdf():
     from frappe.utils.pdf import get_pdf
 
     _download("weekly-pack.pdf", get_pdf(_weekly_html()), "application/pdf")
+
+
+@frappe.whitelist()
+def documents_overview() -> dict:
+    """Controlled documents with status as of today. A client-only user gets only client-visible rows and no internal fields (logic/docs.py)."""
+    _login_required()
+    from rig_platform.logic import docs, permissions
+
+    client = permissions.is_client_only(_roles())
+    today = frappe.utils.getdate(frappe.utils.nowdate())
+    rows = frappe.get_list("Controlled Document", fields=["name", "title", "doc_kind", "revision", "valid_until", "rig", "document_file", "client_visible"], limit_page_length=0)
+    return {"as_of": str(today), "client_only": client, "rows": docs.overview(rows, today, client)}
+
+
+@frappe.whitelist()
+def witsml_preview(text: str) -> dict:
+    """Read-only summary of a WITSML log file. Company man or System Manager. Nothing is stored."""
+    if not (_roles() & {"Rig Company Man", "System Manager"}):
+        frappe.throw("Not permitted", frappe.PermissionError)
+    from rig_platform.logic import witsml
+
+    try:
+        return {"ok": True, **witsml.summarize(text)}
+    except witsml.WitsmlError as e:
+        return {"ok": False, "error": str(e), "logs": []}
