@@ -36,7 +36,8 @@
   "signer_role",
   "operator_rep_name",
   "app_build",
-  "fingerprint"
+  "fingerprint",
+  "client_id"
  ],
  "fields": [
   {
@@ -203,6 +204,13 @@
    "label": "Fingerprint",
    "read_only": 1,
    "description": "Review L134: 12 characters minimum."
+  },
+  {
+   "fieldname": "client_id",
+   "fieldtype": "Data",
+   "label": "Client ID",
+   "read_only": 1,
+   "description": "Set by the tablet queue so a resend is recognised (logic/offline.py, offline.js)."
   }
  ],
  "permissions": [

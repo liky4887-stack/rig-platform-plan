@@ -57,3 +57,8 @@ class MessageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ApiMessages(unittest.TestCase):
+    def test_client_id_message(self):
+        self.assertRegex(m.translate("client_id is required", "ar"), AR)

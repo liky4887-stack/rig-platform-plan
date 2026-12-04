@@ -38,6 +38,7 @@ const debug = [];
     await shot(1, "overview-ar");
     await shot(3, "reports-ar");
     await shot(5, "schedule-ar");
+    await shot(6, "decisions-ar");
     await shot(0, "flow-ar");
     await page.evaluate(() => document.querySelector(".lang").click());
     await sleep(500);
