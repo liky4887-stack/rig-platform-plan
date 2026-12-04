@@ -1,0 +1,225 @@
+{
+ "doctype": "DocType",
+ "name": "Daily Report",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "is_submittable": 1,
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "field_order": [
+  "rig",
+  "report_date",
+  "report_number",
+  "well_name",
+  "operator_company",
+  "contractor_company",
+  "toolpusher",
+  "tour_section",
+  "tour",
+  "tour_start",
+  "tour_end",
+  "time_section",
+  "activities",
+  "hours_contractor_dp",
+  "hours_operator_dp",
+  "hours_without_dp",
+  "hours_standby",
+  "total_daywork",
+  "crew_section",
+  "crew",
+  "days_since_lta",
+  "other_section",
+  "payload",
+  "signing_section",
+  "signed_by",
+  "signer_role",
+  "operator_rep_name",
+  "app_build",
+  "fingerprint"
+ ],
+ "fields": [
+  {
+   "fieldname": "rig",
+   "fieldtype": "Link",
+   "label": "Rig",
+   "options": "Rig",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "report_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "report_number",
+   "fieldtype": "Data",
+   "label": "Report No."
+  },
+  {
+   "fieldname": "well_name",
+   "fieldtype": "Data",
+   "label": "Well No. / Well Name"
+  },
+  {
+   "fieldname": "operator_company",
+   "fieldtype": "Data",
+   "label": "Operator"
+  },
+  {
+   "fieldname": "contractor_company",
+   "fieldtype": "Data",
+   "label": "Contractor"
+  },
+  {
+   "fieldname": "toolpusher",
+   "fieldtype": "Data",
+   "label": "Toolpusher"
+  },
+  {
+   "fieldname": "tour_section",
+   "fieldtype": "Section Break",
+   "label": "Tour"
+  },
+  {
+   "fieldname": "tour",
+   "fieldtype": "Select",
+   "label": "Tour",
+   "options": "Tour 1\nTour 2\nTour 3",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tour_start",
+   "fieldtype": "Datetime",
+   "label": "From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tour_end",
+   "fieldtype": "Datetime",
+   "label": "To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "time_section",
+   "fieldtype": "Section Break",
+   "label": "Time log and daywork"
+  },
+  {
+   "fieldname": "activities",
+   "fieldtype": "Table",
+   "label": "Time log",
+   "options": "Daily Report Activity"
+  },
+  {
+   "fieldname": "hours_contractor_dp",
+   "fieldtype": "Float",
+   "label": "Hours w/ contractor D.P."
+  },
+  {
+   "fieldname": "hours_operator_dp",
+   "fieldtype": "Float",
+   "label": "Hours w/ operator D.P."
+  },
+  {
+   "fieldname": "hours_without_dp",
+   "fieldtype": "Float",
+   "label": "Hours without D.P."
+  },
+  {
+   "fieldname": "hours_standby",
+   "fieldtype": "Float",
+   "label": "Hours standby"
+  },
+  {
+   "fieldname": "total_daywork",
+   "fieldtype": "Float",
+   "label": "Total daywork",
+   "read_only": 1,
+   "description": "Calculated from the four hours fields (IADC DDR Plus guide section 4.4)."
+  },
+  {
+   "fieldname": "crew_section",
+   "fieldtype": "Section Break",
+   "label": "Crew and safety"
+  },
+  {
+   "fieldname": "crew",
+   "fieldtype": "Table",
+   "label": "Crew on board",
+   "options": "Daily Report Crew"
+  },
+  {
+   "fieldname": "days_since_lta",
+   "fieldtype": "Int",
+   "label": "Days since last lost time accident"
+  },
+  {
+   "fieldname": "other_section",
+   "fieldtype": "Section Break",
+   "label": "Other report sections"
+  },
+  {
+   "fieldname": "payload",
+   "fieldtype": "JSON",
+   "label": "Other sections (JSON)",
+   "description": "OPEN: drill pipe, mud pump, drilling assembly, bit record, mud record, casing, wireline, drilling parameters, pump data and survey are not built yet. The owner decides which R1 needs."
+  },
+  {
+   "fieldname": "signing_section",
+   "fieldtype": "Section Break",
+   "label": "Signature"
+  },
+  {
+   "fieldname": "signed_by",
+   "fieldtype": "Link",
+   "label": "Signed by",
+   "options": "User"
+  },
+  {
+   "fieldname": "signer_role",
+   "fieldtype": "Data",
+   "label": "Signer role",
+   "default": "Company man",
+   "read_only": 1
+  },
+  {
+   "fieldname": "operator_rep_name",
+   "fieldtype": "Data",
+   "label": "Operator's rep. (name)"
+  },
+  {
+   "fieldname": "app_build",
+   "fieldtype": "Data",
+   "label": "Signing app build",
+   "description": "Review L132: the app build that signed each report is logged."
+  },
+  {
+   "fieldname": "fingerprint",
+   "fieldtype": "Data",
+   "label": "Fingerprint",
+   "read_only": 1,
+   "description": "Review L134: 12 characters minimum."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}
