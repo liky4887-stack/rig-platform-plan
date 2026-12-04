@@ -9,3 +9,4 @@ def get_context(context):
         raise frappe.Redirect
     context.no_header = 1
     context.title = "Rig platform"
+    context.csrf_token = frappe.sessions.get_csrf_token()

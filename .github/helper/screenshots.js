@@ -45,6 +45,34 @@ const debug = [];
     debug.push("after switch " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));
     await shot(0, "flow-en");
     await shot(1, "overview-en");
+    // tablet form end to end as the throwaway company man: fill, submit, then read the stored draft back from the API
+    const lg = await page.evaluate(async () => {
+      const r = await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.companyman@test.example.com", pwd: "ci-throwaway-1" }) });
+      return r.status;
+    });
+    debug.push("company man login " + lg);
+    await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button", { timeout: 20000 });
+    await page.evaluate(() => { localStorage.setItem("rig_lang", "ar"); localStorage.removeItem("rig_queue"); });
+    await page.reload({ waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button");
+    await shot(7, "tablet-ar-empty");
+    await page.evaluate(() => {
+      const set = (id, v) => { document.getElementById(id).value = v; };
+      const sel = document.getElementById("f-rig"); sel.value = [...sel.options].find((o) => o.text === "DEMO-2").value;
+      set("f-date", "2027-05-02"); set("f-start", "2027-05-02T00:00"); set("f-end", "2027-05-02T12:00"); set("f-hours", "6");
+      set("a-start-0", "2027-05-02T00:00"); set("a-end-0", "2027-05-02T06:00"); set("a-code-0", "2"); set("a-rem-0", "CI tablet test");
+    });
+    await page.click("#b-save");
+    await sleep(2500);
+    await page.screenshot({ path: OUT + "/tablet-ar-sent.png" });
+    debug.push("tablet message: " + (await page.evaluate(() => (document.getElementById("tb-msg") || {}).textContent)));
+    const found = await page.evaluate(async () => {
+      const r = await fetch("/api/resource/Daily Report?filters=" + encodeURIComponent(JSON.stringify([["client_id", "like", "tab-%"]])) + "&fields=" + encodeURIComponent(JSON.stringify(["name", "docstatus", "rig", "report_date", "client_id"])));
+      return r.json();
+    });
+    debug.push("tablet stored " + JSON.stringify(found));
+    if (!found.data || found.data.length !== 1 || found.data[0].docstatus !== 0) throw new Error("tablet report was not stored as one draft");
   } catch (e) {
     failed = e;
     debug.push("FAILED " + e.message);

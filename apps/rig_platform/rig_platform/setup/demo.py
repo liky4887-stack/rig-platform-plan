@@ -3,6 +3,7 @@ Every record here is fake: rigs named DEMO-1..12, a throwaway viewer user. Never
 import frappe
 
 VIEWER = "ci.viewer@test.example.com"
+COMPANY_MAN = "ci.companyman@test.example.com"
 PASSWORD = "ci-throwaway-1"  # exists only on the ephemeral CI site
 
 
@@ -21,6 +22,10 @@ def seed_ci_demo():
         u = frappe.get_doc({"doctype": "User", "email": VIEWER, "first_name": "CI Viewer", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
         u.insert(ignore_permissions=True)
         u.add_roles("Rig Viewer")
+    if not frappe.db.exists("User", COMPANY_MAN):
+        c = frappe.get_doc({"doctype": "User", "email": COMPANY_MAN, "first_name": "CI Company Man", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
+        c.insert(ignore_permissions=True)
+        c.add_roles("Rig Company Man")
     if not frappe.db.exists("Daily Report", {"rig": "DEMO-1"}):
         doc = frappe.get_doc({
             "doctype": "Daily Report", "rig": "DEMO-1", "report_date": "2027-05-01", "tour": "Tour 1",
