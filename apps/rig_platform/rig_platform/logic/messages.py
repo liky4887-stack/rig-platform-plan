@@ -34,6 +34,7 @@ _P = [
     (r"^(\w+) cannot be negative$", "القيمة {0} لا يمكن أن تكون سالبة"),
     (r"^offline$", "لا يوجد اتصال"),
     (r"^client id already used on this tablet$", "معرّف العميل مستخدم من قبل على هذا الجهاز اللوحي"),
+    (r"^client_id is required$", "معرّف العميل مطلوب"),
     (r"^Login required$", "يلزم تسجيل الدخول"),
 ]
 _C = [(re.compile(p, re.S), a) for p, a in _P]

@@ -37,3 +37,41 @@ class TestApi(IntegrationTestCase):
         from frappe.translate import get_all_translations
 
         self.assertEqual(get_all_translations("ar").get("Daily Report"), "تقرير يومي")
+
+
+class TestReceiveReport(IntegrationTestCase):
+    def _args(self, cid, rig, tour="Tour 1", date="2027-06-01"):
+        return dict(client_id=cid, rig=rig, report_date=date, tour=tour, fields='{"tour_start": "%s 00:00:00", "tour_end": "%s 12:00:00"}' % (date, date))
+
+    def _rig(self, name):
+        if not frappe.db.exists("Rig", name):
+            frappe.get_doc({"doctype": "Rig", "rig_name": name, "current_status": "Idle"}).insert()
+        return name
+
+    def test_stored_then_duplicate_then_conflict(self):
+        rig = self._rig("TEST-RIG-OFF")
+        a = api.receive_report(**self._args("tab-1", rig))
+        self.assertEqual(a["status"], "stored")
+        self.assertEqual(api.receive_report(**self._args("tab-1", rig))["status"], "duplicate")
+        b = api.receive_report(**self._args("tab-2", rig))
+        self.assertEqual((b["status"], b["name"]), ("conflict", a["name"]))
+        self.assertEqual(frappe.db.count("Daily Report", {"rig": rig, "report_date": "2027-06-01"}), 1)
+
+    def test_viewer_cannot_send_reports(self):
+        rig = self._rig("TEST-RIG-OFF2")
+        ensure_roles()
+        frappe.set_user(make_user(P.VIEWER))
+        try:
+            with self.assertRaises(frappe.PermissionError):
+                api.receive_report(**self._args("tab-9", rig, date="2027-06-02"))
+        finally:
+            frappe.set_user("Administrator")
+
+    def test_company_man_can_send_reports(self):
+        rig = self._rig("TEST-RIG-OFF3")
+        ensure_roles()
+        frappe.set_user(make_user(P.COMPANY_MAN))
+        try:
+            self.assertEqual(api.receive_report(**self._args("tab-10", rig, date="2027-06-03"))["status"], "stored")
+        finally:
+            frappe.set_user("Administrator")
