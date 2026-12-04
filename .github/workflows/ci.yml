@@ -77,6 +77,9 @@ jobs:
       - name: Backup and restore drill (MEASURED only if drill.txt shows matching counts; never fails the job)
         if: ${{ !cancelled() }}
         continue-on-error: true
+        env:
+          CI_DB_ROOT_USER: root
+          CI_DB_ROOT_PASSWORD: root  # the throwaway MariaDB root of this CI service container (same value as the service above), never a real credential
         run: |
           export PATH="$HOME/pilot/bin:$HOME/.local/bin:$PATH"
           mkdir -p "$GITHUB_WORKSPACE/screenshots"
@@ -88,7 +91,8 @@ jobs:
             DUMP=$(ls -t sites/shot_site/private/backups/*database.sql.gz | head -1)
             echo "dump: $DUMP"
             pilot new-site drill_site --admin-password admin --apps frappe payments erpnext rig_platform --skip-assets || echo "new-site failed"
-            pilot frappe --site drill_site restore "$PWD/$DUMP" --force || echo "restore failed (see output above)"
+            pilot frappe --site drill_site restore --help | head -40
+            pilot frappe --site drill_site restore "$PWD/$DUMP" --force --db-root-username "$CI_DB_ROOT_USER" --db-root-password "$CI_DB_ROOT_PASSWORD" || echo "restore failed (see output above)"
             pilot frappe --site drill_site migrate || echo "migrate failed"
             for dt in Rig "Daily Report" "Controlled Document"; do
               echo "count live  $dt: $(pilot frappe --site shot_site execute frappe.db.count --args "['$dt']" 2>&1 | tail -1)"
