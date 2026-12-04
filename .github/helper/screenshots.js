@@ -30,7 +30,6 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     debug.push("lang/dir " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));
     debug.push("enabled nav buttons " + (await page.evaluate(() => [...document.querySelectorAll(".nav button")].map((b) => b.textContent + (b.disabled ? "(off)" : "")).join(" | "))));
     await page.screenshot({ path: OUT + "/first-view-ar.png" });
-    const document_none = (t) => /Server answered|exception|Traceback/.test(t);
     const shot = async (idx, name) => {
       const ok = await page.evaluate((i) => { const b = document.querySelectorAll(".nav button")[i]; if (!b || b.disabled) return false; b.click(); return true; }, idx);
       if (!ok) { debug.push("skipped " + name + " (button disabled)"); return; }
@@ -47,14 +46,6 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
       if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-csv") && !!document.querySelector(".xml-link")))) throw new Error("reports page shows no CSV or XML export link");
       if (n === "health" && !/\d/.test(txt)) throw new Error("health page shows no check value");
-      if (n === "import") {
-        await page.evaluate(() => { const ta = document.querySelector(".main textarea"); ta.value = "tier_name,rate\nCI-IMPORT-CHECK,10"; ta.dispatchEvent(new Event("input")); [...document.querySelectorAll(".main button")].find((b) => !b.disabled).click(); });
-        await sleep(800);
-        const it = await page.evaluate(() => document.querySelector(".main").innerText);
-        debug.push("import check text: " + it.replace(/\n/g, " | ").slice(-200));
-        if (!/1/.test(it) || document_none(it)) throw new Error("import check did not report a valid file");
-        await page.screenshot({ path: OUT + "/import-checked-ar.png" });
-      }
       if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
     }
     try {
@@ -98,6 +89,23 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     });
     debug.push("tablet stored " + JSON.stringify(found));
     if (!found.data || found.data.length !== 1 || found.data[0].docstatus !== 0) throw new Error("tablet report was not stored as one draft");
+    // CSV import check as the throwaway System Manager (the page and API are System Manager only). Check only: nothing is inserted.
+    await page.evaluate(async () => { await fetch("/api/method/logout"); });
+    const lg2 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.admin@test.example.com", pwd: "ci-throwaway-1" }) })).status);
+    debug.push("admin login " + lg2);
+    await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button", { timeout: 20000 });
+    await page.evaluate(() => { localStorage.setItem("rig_lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button");
+    await page.evaluate(() => document.querySelectorAll(".nav button")[13].click());
+    await sleep(500);
+    await page.evaluate(() => { const ta = document.querySelector(".main textarea"); ta.value = "tier_name,rate\nCI-IMPORT-CHECK,10"; ta.dispatchEvent(new Event("input")); [...document.querySelectorAll(".main button")].find((b) => !b.disabled).click(); });
+    await sleep(1200);
+    const it = await page.evaluate(() => document.querySelector(".main").innerText);
+    debug.push("import check text: " + it.replace(/\n/g, " | ").slice(-200));
+    if (/Server answered|exception|Traceback|Not permitted/.test(it) || !/1/.test(it)) throw new Error("import check did not report a valid file");
+    await page.screenshot({ path: OUT + "/import-checked-ar.png" });
   } catch (e) {
     failed = e;
     debug.push("FAILED " + e.message);

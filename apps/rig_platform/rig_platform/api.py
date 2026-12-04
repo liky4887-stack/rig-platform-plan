@@ -240,12 +240,13 @@ def export_reports_csv():
 
 
 @frappe.whitelist()
-def export_ddr_xml(name: str):
+def export_ddr_xml(name):
     """One SIGNED daily report as a DRAFT DDR Plus style XML (logic/export.py says what is mapped and what is not validated)."""
     _login_required()
     from rig_platform.logic import export
 
-    doc = frappe.get_doc("Daily Report", name)
+    # no type annotation on purpose: Daily Report names are integers (autoincrement) and Frappe rejects an int for a str hint
+    doc = frappe.get_doc("Daily Report", str(name))
     doc.check_permission("read")
     if doc.docstatus != 1:
         frappe.throw("Only a signed report can be exported")

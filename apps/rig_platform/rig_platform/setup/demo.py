@@ -4,6 +4,7 @@ import frappe
 
 VIEWER = "ci.viewer@test.example.com"
 COMPANY_MAN = "ci.companyman@test.example.com"
+ADMIN = "ci.admin@test.example.com"
 PASSWORD = "ci-throwaway-1"  # exists only on the ephemeral CI site
 
 
@@ -26,6 +27,10 @@ def seed_ci_demo():
         c = frappe.get_doc({"doctype": "User", "email": COMPANY_MAN, "first_name": "CI Company Man", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
         c.insert(ignore_permissions=True)
         c.add_roles("Rig Company Man")
+    if not frappe.db.exists("User", ADMIN):
+        a = frappe.get_doc({"doctype": "User", "email": ADMIN, "first_name": "CI Admin", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
+        a.insert(ignore_permissions=True)
+        a.add_roles("System Manager")
     if not frappe.db.exists("Daily Report", {"rig": "DEMO-1"}):
         doc = frappe.get_doc({
             "doctype": "Daily Report", "rig": "DEMO-1", "report_date": "2027-05-01", "tour": "Tour 1",

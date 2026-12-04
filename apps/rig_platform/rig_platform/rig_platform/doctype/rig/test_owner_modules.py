@@ -58,7 +58,7 @@ class TestOwnerModules(IntegrationTestCase):
             doc.cancel()
         doc.reload()
         doc.reopen_reason = "Wrong hours entered, found by the driller"
-        doc.save()
+        doc.save(ignore_version=False)  # Frappe turns versioning off while tests run (document.py: ignore_version = frappe.in_test); the real site keeps it on
         self.assertEqual(frappe.db.count("Comment", {"reference_doctype": "Daily Report", "reference_name": str(doc.name), "comment_type": "Info", "content": ["like", "%Reopen reason%"]}), 1)
         after = frappe.db.count("Version", {"ref_doctype": "Daily Report", "docname": str(doc.name)})
         self.assertGreater(after, before, f"no Version row; track_changes={frappe.get_meta('Daily Report').track_changes} name={doc.name!r} before={before}")
