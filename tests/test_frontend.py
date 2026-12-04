@@ -35,3 +35,12 @@ class FrontendTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GanttLabels(unittest.TestCase):
+    def test_bars_carry_no_text_and_rows_have_a_label_column(self):
+        js = (ROOT / "apps/rig_platform/rig_platform/public/js/app.js").read_text(encoding="utf-8")
+        css = (ROOT / "apps/rig_platform/rig_platform/public/css/rig.css").read_text(encoding="utf-8")
+        self.assertIn('class: "glabel"', js)
+        self.assertNotIn("text-overflow:ellipsis", css.split(".gbar")[1].split("}")[0])
+        self.assertIn(".glabel", css)
