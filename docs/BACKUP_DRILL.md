@@ -12,3 +12,5 @@ Internal use only. Run the drill on a COPY site, never on the live one.
 6. Delete the scratch site: `bench drop-site restore-drill.local`.
 Record the date, the counts and who ran it. A backup that was never restored is not proven (INFERENCE from common practice).
 Source for the command names: Frappe bench CLI (backup, restore, new-site, drop-site). Not re-read from the docs in this build: check `bench --help` on your version.
+
+v41: the CI workflow has a step 'Backup and restore drill' (never fails the job). It backs up shot_site, creates drill_site, restores the dump into it (`frappe restore --force`, via pilot) and prints live vs restored counts of Rig, Daily Report, Controlled Document into the artifact file drill.txt. The pilot restore options were not read before writing it (OPEN); drill.txt shows what worked. Source for restore: https://docs.frappe.io/framework/user/en/bench/reference/restore (read: needs the database file path; files restore is separate).

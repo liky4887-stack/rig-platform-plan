@@ -44,3 +44,5 @@ v31 (this package):
 - Asset-based maintenance: Maintenance Rule has an optional Asset link (ERPNext Asset). Hours still come from signed daily reports, not from the Asset. BUILT, UNMEASURED.
 - WITSML curve map: DocType WITSML Curve Map (platform field to mnemonic). The preview shows min/max/last of mapped curves, "not found" when absent, no unit conversion. No real mapping is shipped (OPEN, needs the owner's source sample). Demo mapping uses a SYNTHETIC sample (data/synthetic/witsml-synthetic-sample.xml), invented by the builder. BUILT, UNMEASURED.
 - BI hosting: docs/BI_DEPLOY.md, read-only notes, NOT MEASURED.
+
+v41: restore step in CI (C7, drill.txt), photo rejection messages on the tablet, KPI card and Gantt label CSS (UNMEASURED until screenshots), invoice draft test checks income account, cost center and price list. Item 6 (photos as images in print) is NOT built: it needs an owner decision on private file exposure.
