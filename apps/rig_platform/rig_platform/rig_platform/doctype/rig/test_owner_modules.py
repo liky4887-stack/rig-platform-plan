@@ -147,6 +147,9 @@ class TestInvoiceDraft(IntegrationTestCase):
         r = api.create_invoice_draft(customer, item, company)
         self.assertEqual(r["docstatus"], 0)
         self.assertGreaterEqual(r["lines"], 1)
+        inv = frappe.get_doc("Sales Invoice", r["name"])
+        self.assertTrue(all(i.income_account and i.cost_center for i in inv.items))  # ERPNext filled both from the Company defaults (v40 passed without code for it)
+        self.assertEqual(inv.selling_price_list, "Rig CI Selling")
 
 
 class TestHseRepairsPrint(IntegrationTestCase):

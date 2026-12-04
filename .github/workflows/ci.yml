@@ -74,6 +74,28 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           npm install --no-save puppeteer-core
           BASE=http://shot_site:8000 OUT="$GITHUB_WORKSPACE/screenshots" node .github/helper/screenshots.js
+      - name: Backup and restore drill (MEASURED only if drill.txt shows matching counts; never fails the job)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          export PATH="$HOME/pilot/bin:$HOME/.local/bin:$PATH"
+          mkdir -p "$GITHUB_WORKSPACE/screenshots"
+          D="$GITHUB_WORKSPACE/screenshots/drill.txt"
+          cd "$HOME/pilot/benches/frappe-bench"
+          {
+            echo "== drill start"
+            pilot frappe --site shot_site backup || echo "backup step failed"
+            DUMP=$(ls -t sites/shot_site/private/backups/*database.sql.gz | head -1)
+            echo "dump: $DUMP"
+            pilot new-site drill_site --admin-password admin --apps frappe payments erpnext rig_platform --skip-assets || echo "new-site failed"
+            pilot frappe --site drill_site restore "$PWD/$DUMP" --force || echo "restore failed (see output above)"
+            pilot frappe --site drill_site migrate || echo "migrate failed"
+            for dt in Rig "Daily Report" "Controlled Document"; do
+              echo "count live  $dt: $(pilot frappe --site shot_site execute frappe.db.count --args "['$dt']" 2>&1 | tail -1)"
+              echo "count drill $dt: $(pilot frappe --site drill_site execute frappe.db.count --args "['$dt']" 2>&1 | tail -1)"
+            done
+            echo "== drill end"
+          } 2>&1 | tee "$D"
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -82,4 +104,5 @@ jobs:
           path: |
             screenshots/*.png
             screenshots/debug.txt
+            screenshots/drill.txt
           if-no-files-found: warn
