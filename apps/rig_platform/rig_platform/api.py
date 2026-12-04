@@ -136,6 +136,20 @@ def operations_overview() -> dict:
     return {"as_of": str(today), "hse": hse.summarize(data.incidents(), today), "repeat_failures": repairs.repeat_failures(reps, today), "repair_costs": repairs.cost_per_rig(reps), "spares": ops.spare_status(data.spares()), "maintenance": ops.maintenance_status(data.maintenance_rules()), "certs": ops.cert_status(data.certificates(), today)}
 
 
+def _selling_price_list(customer: str, company: str) -> dict:
+    """Sales Invoice needs selling_price_list, price_list_currency and plc_conversion_rate (MandatoryError in the v39 real-site run).
+    Order: the Customer's price list, its Customer Group's, then Selling Settings (same order as ERPNext's own sales_invoice.py lines 1129 to 1139, read).
+    Only a price list in the Company currency is accepted; another currency needs an exchange-rate decision from the owner (OPEN), so it stops with a clear message."""
+    cust_pl, group = frappe.db.get_value("Customer", customer, ["default_price_list", "customer_group"])
+    name = cust_pl or frappe.db.get_value("Customer Group", group, "default_price_list") or frappe.db.get_single_value("Selling Settings", "selling_price_list")
+    if not name:
+        frappe.throw("No selling price list: set a default price list on the Customer, its Customer Group, or Selling Settings")
+    pl_currency = frappe.db.get_value("Price List", name, "currency")
+    if pl_currency != frappe.db.get_value("Company", company, "default_currency"):
+        frappe.throw("Price list %s is in %s, not the Company currency. Choose a price list in the Company currency." % (name, pl_currency))
+    return {"selling_price_list": name, "price_list_currency": pl_currency, "plc_conversion_rate": 1}
+
+
 @frappe.whitelist()
 def create_invoice_draft(customer: str, item_code: str, company: str) -> dict:
     """Draft ERPNext Sales Invoice from the billable-hours summary: one line per rig and rate tier that has a rate. Never submitted.
@@ -146,7 +160,9 @@ def create_invoice_draft(customer: str, item_code: str, company: str) -> dict:
     lines, skipped = invoice.build_lines(billing_summary()["rows"])
     if not lines:
         frappe.throw("No billing row has a rate yet")
-    doc = frappe.get_doc({"doctype": "Sales Invoice", "customer": customer, "company": company, "items": [{"item_code": item_code, **ln} for ln in lines]}).insert()
+    pl = _selling_price_list(customer, company)
+    uom = frappe.db.get_value("Item", item_code, "stock_uom")  # Sales Invoice Item requires uom and conversion_factor (item json, read); stock UOM with factor 1 is the plain case
+    doc = frappe.get_doc({"doctype": "Sales Invoice", "customer": customer, "company": company, **pl, "items": [{"item_code": item_code, "uom": uom, "conversion_factor": 1, **ln} for ln in lines]}).insert()
     return {"name": doc.name, "docstatus": doc.docstatus, "lines": len(lines), "skipped": skipped}
 
 

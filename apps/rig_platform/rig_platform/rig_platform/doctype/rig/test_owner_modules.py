@@ -21,6 +21,48 @@ def _real_jpeg(size=(32, 24)):
     return buf.getvalue()
 
 
+def _skip(case, why):
+    print("SKIP REASON (%s): %s" % (case.id(), why), flush=True)  # the runner prints only a count, so say why here
+    case.skipTest(why)
+
+
+def _ci_invoice_master_data():
+    """THROWAWAY test data for the draft invoice test: a Company, Customer and sales Item, made only inside this test (rolled back by the test class). Never used by app code.
+    A site with no setup wizard may lack the tree roots, so missing roots are created too. Returns (company, customer, item)."""
+    today = frappe.utils.getdate(frappe.utils.nowdate())
+
+    def make(doctype, filters, values):
+        name = frappe.db.get_value(doctype, filters, "name")
+        return name or frappe.get_doc({"doctype": doctype, **values}).insert(ignore_permissions=True, ignore_mandatory=True).name
+
+    if not frappe.db.get_value("Fiscal Year", {"year_start_date": ["<=", today], "year_end_date": [">=", today]}, "name"):
+        make("Fiscal Year", {"year": str(today.year)}, {"year": str(today.year), "year_start_date": "%s-01-01" % today.year, "year_end_date": "%s-12-31" % today.year})
+    if not frappe.db.exists("Warehouse Type", "Transit"):  # ERPNext's own setup fixture (install_fixtures.py: Warehouse Type "Transit"); the Company insert links it (v36 log)
+        frappe.get_doc({"doctype": "Warehouse Type", "name": "Transit"}).insert(ignore_permissions=True)
+    # v38 log: the invoice took the site currency (INR) and the party account took the Company currency (USD), which ERPNext refuses (accounts_controller validate_party_account_currency). So the throwaway Company uses the site default currency.
+    company = frappe.db.get_value("Company", {}, "name") or frappe.get_doc({"doctype": "Company", "company_name": "Rig CI Test Co", "abbr": "RCI", "default_currency": frappe.db.get_default("currency") or "USD", "country": "United States", "create_chart_of_accounts_based_on": "Standard Template", "chart_of_accounts": "Standard"}).insert(ignore_permissions=True).name
+    # Customer, Territory and Item Group must be NON-group (leaf) records (ERPNext v16 customer.py line 493 refuses a group Customer Group; install_fixtures.py makes leaves under the roots).
+    def leaf(doctype, root, name_field, parent_field, leaf_name):
+        existing = frappe.db.get_value(doctype, {"is_group": 0}, "name")
+        if existing:
+            return existing
+        if not frappe.db.exists(doctype, root):
+            frappe.get_doc({"doctype": doctype, name_field: root, "is_group": 1, parent_field: ""}).insert(ignore_permissions=True)
+        return make(doctype, leaf_name, {name_field: leaf_name, "is_group": 0, parent_field: root})
+
+    cg = leaf("Customer Group", "All Customer Groups", "customer_group_name", "parent_customer_group", "Commercial")
+    terr = leaf("Territory", "All Territories", "territory_name", "parent_territory", "Rest Of The World")
+    ig = leaf("Item Group", "All Item Groups", "item_group_name", "parent_item_group", "Services")
+    ccy = frappe.db.get_value("Company", company, "default_currency")
+    if not frappe.db.exists("Price List", "Rig CI Selling"):
+        frappe.get_doc({"doctype": "Price List", "price_list_name": "Rig CI Selling", "currency": ccy, "selling": 1, "enabled": 1}).insert(ignore_permissions=True)
+    customer = frappe.db.get_value("Customer", {"customer_name": "Rig CI Test Customer"}, "name") or make("Customer", {"customer_name": "Rig CI Test Customer"}, {"customer_name": "Rig CI Test Customer", "customer_type": "Company", "customer_group": cg, "territory": terr, "default_price_list": "Rig CI Selling"})
+    if not frappe.db.exists("UOM", "Nos"):
+        make("UOM", "Nos", {"uom_name": "Nos"})
+    item = frappe.db.get_value("Item", {"is_sales_item": 1}, "name") or make("Item", {"item_code": "RIG-CI-HOURS"}, {"item_code": "RIG-CI-HOURS", "item_name": "Rig CI hours", "item_group": ig, "stock_uom": "Nos", "is_stock_item": 0, "is_sales_item": 1})
+    return company, customer, item
+
+
 def _rig():
     if not frappe.db.exists("Rig", RIG):
         frappe.get_doc({"doctype": "Rig", "rig_name": RIG, "current_status": "Operating"}).insert(ignore_permissions=True)
@@ -98,11 +140,7 @@ class TestOwnerModules(IntegrationTestCase):
 
 class TestInvoiceDraft(IntegrationTestCase):
     def test_draft_invoice_is_never_submitted(self):
-        company = frappe.db.get_value("Company", {}, "name")
-        customer = frappe.db.get_value("Customer", {}, "name")
-        item = frappe.db.get_value("Item", {"is_sales_item": 1}, "name")
-        if not (company and customer and item):
-            self.skipTest("this site has no Company, Customer and sales Item yet (UNMEASURED here)")
+        company, customer, item = _ci_invoice_master_data()  # throwaway test data; a failure here is a real failure, not a skip
         tier = frappe.get_doc({"doctype": "Rate Tier", "tier_name": "TEST-TIER-INV", "rate": 10}).insert()
         _rig()
         frappe.get_doc({"doctype": "Rig Hours Entry", "rig": RIG, "person": "Administrator", "rate_tier": tier.name, "hours": 3, "entry_date": "2027-06-01"}).insert()
@@ -347,7 +385,7 @@ class TestQualityAuditPhotosBackup(IntegrationTestCase):
         import shutil
 
         if not (shutil.which("mariadb-dump") or shutil.which("mysqldump")):
-            self.skipTest("no dump binary on this runner")
+            _skip(self, "no dump binary on this runner")
         from frappe.utils.backups import new_backup
 
         b = new_backup(ignore_files=True, force=True)
