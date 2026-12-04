@@ -47,7 +47,7 @@ jobs:
           cd "$HOME/pilot/benches/frappe-bench"
           pilot frappe --site test_site run-tests --app rig_platform
       - name: Pilot log
-        if: failure()
+        if: always()
         run: tail -n 200 "${RUNNER_TEMP:-/tmp}/pilot.log" || true
       - name: Serve the real site and take screenshots (Arabic and English)
         if: ${{ !cancelled() }}
@@ -55,11 +55,12 @@ jobs:
           export PATH="$HOME/pilot/bin:$HOME/.local/bin:$PATH"
           cd "$HOME/pilot/benches/frappe-bench"
           pilot frappe --site test_site execute rig_platform.setup.demo.seed_ci_demo
+          echo '127.0.0.1 test_site' | sudo tee -a /etc/hosts
           (pilot frappe --site test_site serve --port 8000 > "${RUNNER_TEMP:-/tmp}/serve.log" 2>&1 &)
-          curl --fail --silent --show-error --retry 40 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/api/method/ping
+          curl --fail --silent --show-error --retry 40 --retry-connrefused --retry-delay 2 -H 'Host: test_site' http://127.0.0.1:8000/api/method/ping
           cd "$GITHUB_WORKSPACE"
           npm install --no-save puppeteer-core
-          OUT="$GITHUB_WORKSPACE/screenshots" node .github/helper/screenshots.js
+          BASE=http://test_site:8000 OUT="$GITHUB_WORKSPACE/screenshots" node .github/helper/screenshots.js
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -68,5 +69,5 @@ jobs:
           path: screenshots/*.png
           if-no-files-found: warn
       - name: Serve log
-        if: failure()
+        if: always()
         run: tail -n 100 "${RUNNER_TEMP:-/tmp}/serve.log" || true
