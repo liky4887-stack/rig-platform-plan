@@ -366,11 +366,10 @@ class TestWitsmlMapAndAsset(IntegrationTestCase):
         for field, mn in (("Depth", "DEPTH"), ("Hook load", "HKLD")):
             if not frappe.db.exists("WITSML Curve Map", field):
                 frappe.get_doc({"doctype": "WITSML Curve Map", "platform_field": field, "mnemonic": mn}).insert(ignore_permissions=True)
-        path = os.path.join(frappe.get_app_path("rig_platform"), "..", "..", "..", "data", "synthetic", "witsml-synthetic-sample.xml")
-        if not os.path.exists(path):
-            self.skipTest("synthetic sample not in the installed path")
+        # SYNTHETIC sample, same content as data/synthetic/witsml-synthetic-sample.xml (that file is not installed with the app, which made v34 skip this test)
+        text = '<logs><log><name>SYNTHETIC-1</name><logData><mnemonicList>DEPTH,HKLD,RPM</mnemonicList><unitList>m,kN,rpm</unitList><data>100,200,50</data><data>101,210,55</data><data>102,205,60</data></logData></log></logs>'
         frappe.set_user("Administrator")
-        r = api.witsml_preview(open(path, encoding="utf-8").read())
+        r = api.witsml_preview(text)
         got = {m["platform_field"]: m for m in r["mapped"]}
         self.assertEqual(got["Depth"]["last"], 102)
 
