@@ -9,18 +9,14 @@ RIGHTS = {"read": "read", "write": "write", "create": "create", "submit": "submi
 
 
 def make_user(role: str) -> str:
-    """Idempotent: the test runner can reach this twice, and a snapshot read may not see a row committed on another connection."""
-    email = f"{role.lower().replace(' ', '.')}@test.example.com"
-    frappe.db.savepoint("make_user")
-    try:
-        u = frappe.get_doc({"doctype": "User", "email": email, "first_name": role, "send_welcome_email": 0, "enabled": 1})
-        u.add_roles(role)
-        u.insert(ignore_permissions=True)
-    except frappe.DuplicateEntryError:
-        frappe.db.rollback(save_point="make_user")
-    u = frappe.get_doc("User", email)
-    if role not in [r.role for r in u.roles]:
-        u.add_roles(role)
+    """A new user with a unique email every call. A reused email failed on CI: the insert saw a row that a later read in the
+    same transaction could not (repeatable-read snapshot, row committed on another connection). Unique emails avoid it."""
+    import uuid
+
+    email = f"{role.lower().replace(' ', '.')}.{uuid.uuid4().hex[:8]}@test.example.com"
+    u = frappe.get_doc({"doctype": "User", "email": email, "first_name": role, "send_welcome_email": 0, "enabled": 1})
+    u.add_roles(role)
+    u.insert(ignore_permissions=True)
     return email
 
 
