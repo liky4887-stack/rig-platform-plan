@@ -75,3 +75,28 @@ class TestReceiveReport(IntegrationTestCase):
             self.assertEqual(api.receive_report(**self._args("tab-10", rig, date="2027-06-03"))["status"], "stored")
         finally:
             frappe.set_user("Administrator")
+
+
+class TestBillingSummary(IntegrationTestCase):
+    def test_priced_and_unpriced_tiers(self):
+        for n in ("TEST-RIG-BILL",):
+            if not frappe.db.exists("Rig", n):
+                frappe.get_doc({"doctype": "Rig", "rig_name": n, "current_status": "Idle"}).insert()
+        a = frappe.get_doc({"doctype": "Rate Tier", "tier_name": "TEST-TIER-A", "rate": 100}).insert()
+        b = frappe.get_doc({"doctype": "Rate Tier", "tier_name": "TEST-TIER-B"}).insert()
+        for tier, hrs in ((a.name, 10), (a.name, 2.5), (b.name, 4)):
+            frappe.get_doc({"doctype": "Rig Hours Entry", "rig": "TEST-RIG-BILL", "person": "Administrator", "rate_tier": tier, "hours": hrs, "entry_date": "2027-06-01"}).insert()
+        d = api.billing_summary()
+        rows = {r["rate_tier"]: r for r in d["rows"] if r["rig"] == "TEST-RIG-BILL"}
+        self.assertEqual(rows[a.name]["hours"], 12.5)
+        self.assertEqual(rows[a.name]["amount"], 1250.0)
+        self.assertIsNone(rows[b.name]["amount"])
+        self.assertFalse(d["amount_complete"])
+
+    def test_guest_refused(self):
+        frappe.set_user("Guest")
+        try:
+            with self.assertRaises(frappe.PermissionError):
+                api.billing_summary()
+        finally:
+            frappe.set_user("Administrator")

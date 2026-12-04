@@ -50,3 +50,19 @@ def receive_report(client_id: str, rig: str, report_date: str, tour: str, fields
     doc = frappe.get_doc({"doctype": "Daily Report", "rig": rig, "report_date": report_date, "tour": tour, "client_id": client_id, **data})
     doc.insert()
     return {"status": "stored", "name": doc.name}
+
+
+@frappe.whitelist()
+def billing_summary() -> dict:
+    """Hours by rig and rate tier from Rig Hours Entry, priced only with rates the owner entered in Rate Tier (logic/billing.py)."""
+    if frappe.session.user == "Guest":
+        from rig_platform.logic.messages import translate
+
+        frappe.throw(translate("Login required", getattr(frappe.local, "lang", "ar") or "ar"), frappe.PermissionError)
+    from rig_platform.logic import billing
+
+    entries = frappe.get_list("Rig Hours Entry", fields=["rig", "rate_tier", "hours"], limit_page_length=5000)
+    tiers = {t["name"]: t["rate"] for t in frappe.get_list("Rate Tier", fields=["name", "rate"], limit_page_length=500)}
+    out = billing.summarize(entries, tiers)
+    out["tiers"] = [{"name": k, "rate": v or None} for k, v in sorted(tiers.items())]
+    return out

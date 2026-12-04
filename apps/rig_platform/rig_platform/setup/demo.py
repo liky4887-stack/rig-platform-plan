@@ -35,6 +35,13 @@ def seed_ci_demo():
             "crew": [{"crew_position": "Driller", "crew_name": "Demo Person", "hours": 12}],
         }).insert(ignore_permissions=True)
         doc.submit()
+    # billing demo: one tier with a rate, one without (shows "not computed"). Fake numbers, CI site only.
+    for tn, rate in (("DEMO-TIER-A", 100), ("DEMO-TIER-B", 0)):
+        if not frappe.db.exists("Rate Tier", tn):
+            frappe.get_doc({"doctype": "Rate Tier", "tier_name": tn, "rate": rate}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Rig Hours Entry", {"rig": "DEMO-1"}):
+        for rig, tier, hrs in (("DEMO-1", "DEMO-TIER-A", 12), ("DEMO-1", "DEMO-TIER-A", 12), ("DEMO-2", "DEMO-TIER-B", 8)):
+            frappe.get_doc({"doctype": "Rig Hours Entry", "rig": rig, "person": "Administrator", "rate_tier": tier, "hours": hrs, "entry_date": "2027-05-01"}).insert(ignore_permissions=True)
     if not frappe.db.exists("Copilot Proposal", {"proposal_text": "Demo proposal"}):
         frappe.get_doc({"doctype": "Copilot Proposal", "proposal_text": "Demo proposal"}).insert(ignore_permissions=True)
     frappe.db.commit()

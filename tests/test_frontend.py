@@ -60,3 +60,14 @@ class I18nDuplicateKeys(unittest.TestCase):
             keys = re.findall(r'"([\w.]+)":', body)
             dup = sorted({k for k in keys if keys.count(k) > 1})
             self.assertEqual(dup, [])
+
+
+class NoDeadNav(unittest.TestCase):
+    def test_every_nav_item_is_enabled_and_every_page_has_a_renderer(self):
+        import re
+        js = (ROOT / "apps/rig_platform/rig_platform/public/js/app.js").read_text(encoding="utf-8")
+        pages = re.search(r"var PAGES = \[(.*?)\];", js, re.S).group(1)
+        self.assertNotIn("false", pages)
+        self.assertNotIn('"ready"', pages)
+        for name in re.findall(r'\["(\w+)", true\]', pages):
+            self.assertIn(name + ": page", js, name)
