@@ -9,6 +9,8 @@ APPROVER = "Rig Approver"
 VIEWER = "Rig Viewer"
 ADMIN = "System Manager"
 ROLES = (COMPANY_MAN, APPROVER, VIEWER)
+CLIENT = "Rig Client"  # owner-added (research item 15): read-only portal user, outside ROLES on purpose; sees only client-visible controlled documents
+CLIENT_READ = ("Controlled Document",)
 
 R, W, C, S = "read", "write", "create", "submit"
 
@@ -27,6 +29,7 @@ MATRIX = {
     "HSE Incident": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
     "Repair Log": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
     "IADC Code": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
+    "Controlled Document": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
 }
 
 ADMIN_RIGHTS = {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "report": 1, "print": 1, "email": 1, "share": 1}
@@ -40,6 +43,8 @@ def permission_rows(doctype: str, submittable: bool = False) -> list:
         if R in rights:
             row.update({"report": 1, "export": 0})
         rows.append(row)
+    if doctype in CLIENT_READ:
+        rows.append({"role": CLIENT, "read": 1, "report": 0, "export": 0})
     return rows
 
 
@@ -51,8 +56,21 @@ def home_page(roles) -> str:
     """Role-based home (owner-added, roadmap C3). The company man lands on the tablet form, the approver on decisions, others on the overview.
     A landing choice only, not a permission: every page still checks its own access. The first matching role wins (company man before approver)."""
     roles = set(roles or ())
+    if is_client_only(roles):
+        return "documents"
     if COMPANY_MAN in roles and ADMIN not in roles:
         return "tablet"
     if APPROVER in roles and ADMIN not in roles:
         return "decisions"
     return "overview"
+
+
+def is_client_only(roles) -> bool:
+    """A client sees the documents page and nothing else. Any internal role or System Manager removes the restriction."""
+    roles = set(roles or ())
+    return CLIENT in roles and not (roles & set(ROLES)) and ADMIN not in roles
+
+
+def client_may_read_document(doc: dict) -> bool:
+    """Row rule for the client role: only documents marked client-visible."""
+    return bool(doc.get("client_visible"))

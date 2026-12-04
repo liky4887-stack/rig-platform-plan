@@ -7,7 +7,7 @@ from rig_platform.logic import daily_report as dr
 from rig_platform.logic import status as st
 
 ROOT = Path(__file__).resolve().parent.parent / "apps" / "rig_platform" / "rig_platform" / "rig_platform" / "doctype"
-FIELDTYPES = {"Data", "Select", "Check", "Link", "Float", "Int", "Date", "Datetime", "Text", "Small Text", "JSON", "Table", "Section Break"}
+FIELDTYPES = {"Data", "Select", "Check", "Link", "Float", "Int", "Date", "Datetime", "Text", "Small Text", "JSON", "Table", "Section Break", "Attach"}
 
 
 def load():
@@ -20,8 +20,8 @@ class DocTypeJson(unittest.TestCase):
         cls.dts = load()
         cls.names = {d["name"] for d in cls.dts.values()}
 
-    def test_sixteen_doctypes(self):
-        self.assertEqual(len(self.dts), 16)
+    def test_seventeen_doctypes(self):
+        self.assertEqual(len(self.dts), 17)
 
     def test_field_order_matches_fields(self):
         for d in self.dts.values():

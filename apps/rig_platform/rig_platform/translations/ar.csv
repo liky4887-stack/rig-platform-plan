@@ -13,6 +13,7 @@ Closed,مغلق
 Code,الرمز
 Code Class,فئة رمز العملية
 Contractor,المقاول
+Controlled Document,وثيقة مضبوطة
 Copilot Proposal,مقترح المساعد
 Crew,الطاقم
 Crew Certificate,شهادة طاقم
@@ -26,12 +27,15 @@ Date,التاريخ
 Days since last lost time accident,أيام منذ آخر حادث ضياع وقت
 Decided by,قرار بواسطة
 Description,الوصف
+Document kind,نوع الوثيقة
 Down,توقف
 Downtime hours,ساعات التوقف
 Empl ID No.,رقم الموظف
 Environmental,بيئي
 Equipment,معدات
+Equipment certificate,شهادة معدة
 Expiry date,تاريخ الانتهاء
+File,الملف
 Fingerprint,البصمة
 First aid,إسعاف أولي
 From,من
@@ -52,6 +56,7 @@ Incident status,حالة الحادث
 Incident type,نوع الحادث
 Injured in this tour?,إصابة في هذه الوردية؟
 Injured initially?,إصابة في البداية؟
+Inspection report,تقرير فحص
 Item,صنف
 Kind,النوع
 Last service date,تاريخ آخر صيانة
@@ -81,6 +86,7 @@ Period end,نهاية الفترة
 Period start,بداية الفترة
 Person,الشخص
 Pilot rig,حفارة تجريبية
+Procedure,إجراء
 Productive,منتج
 Proposal,المقترح
 Rate,السعر
@@ -97,8 +103,10 @@ Repair note,ملاحظة الإصلاح
 Report No.,رقم التقرير
 Report type,نوع التقرير
 Requested by,مقدّم الطلب
+Revision,المراجعة
 Rig,حفارة
 Rig Approver,معتمد المقترحات
+Rig Client,عميل الحفار
 Rig Company Man,ممثل الشركة على الحفارة
 Rig Hours Entry,تسجيل ساعات الحفارة
 Rig Platform,منصة الحفارات
@@ -128,6 +136,8 @@ Tour 1,الوردية 1
 Tour 2,الوردية 2
 Tour 3,الوردية 3
 Unit cost,تكلفة الوحدة
+Valid until,صالحة حتى
+Visible to the client,ظاهرة للعميل
 Weekly,أسبوعي
 Well No. / Well Name,رقم البئر / اسم البئر
 Well control,التحكم في البئر

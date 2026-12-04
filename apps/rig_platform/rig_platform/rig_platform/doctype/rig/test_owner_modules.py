@@ -182,3 +182,37 @@ class TestExports(IntegrationTestCase):
         if shutil.which("wkhtmltopdf"):
             api.weekly_pack_pdf()
             self.assertTrue(frappe.response["filecontent"].startswith(b"%PDF"))
+
+
+class TestClientPortalAndWitsml(IntegrationTestCase):
+    def _doc(self, title, visible):
+        if not frappe.db.exists("Controlled Document", {"title": title}):
+            frappe.get_doc({"doctype": "Controlled Document", "title": title, "doc_kind": "Procedure", "revision": "A", "client_visible": visible}).insert(ignore_permissions=True)
+        return frappe.db.get_value("Controlled Document", {"title": title}, "name")
+
+    def test_client_sees_only_visible_documents(self):
+        shown, hidden = self._doc("TEST-DOC-SHOWN", 1), self._doc("TEST-DOC-HIDDEN", 0)
+        email = "test.client@test.example.com"
+        if not frappe.db.exists("User", email):
+            u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Test Client", "send_welcome_email": 0, "enabled": 1}).insert(ignore_permissions=True)
+            u.add_roles("Rig Client")
+        frappe.set_user(email)
+        try:
+            names = {r["name"] for r in frappe.get_list("Controlled Document", fields=["name"], limit_page_length=0)}
+            self.assertIn(shown, names)
+            self.assertNotIn(hidden, names)
+            self.assertTrue(frappe.has_permission("Controlled Document", "read", doc=shown))
+            self.assertFalse(frappe.has_permission("Controlled Document", "read", doc=hidden))
+            self.assertFalse(frappe.has_permission("Daily Report", "read"))
+            titles = {r["title"] for r in api.documents_overview()["rows"]}
+            self.assertIn("TEST-DOC-SHOWN", titles)
+            self.assertNotIn("TEST-DOC-HIDDEN", titles)
+        finally:
+            frappe.set_user("Administrator")
+
+    def test_documents_overview_for_admin_and_witsml_preview(self):
+        self._doc("TEST-DOC-ADMIN", 0)
+        self.assertIn("TEST-DOC-ADMIN", {r["title"] for r in api.documents_overview()["rows"]})
+        r = api.witsml_preview("<logs><log><logData><mnemonicList>A</mnemonicList><data>5</data></logData></log></logs>")
+        self.assertEqual((r["ok"], r["logs"][0]["curves"][0]["last"]), (True, 5.0))
+        self.assertEqual(api.witsml_preview("<a>")["error"], "bad_xml")

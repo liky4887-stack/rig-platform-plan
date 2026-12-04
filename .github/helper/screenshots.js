@@ -36,7 +36,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       await sleep(500);
       await page.screenshot({ path: OUT + "/" + name + ".png" });
     };
-    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"]];
+    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"]];
     for (const [i, n] of PAGES) {
       await shot(i, n + "-ar");
       const txt = await page.evaluate(() => document.querySelector(".main").innerText);
@@ -45,6 +45,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "automation" && !document_has(txt)) throw new Error("automation page did not show the boundary line and an alert row");
       if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
       if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-csv") && !!document.querySelector(".xml-link")))) throw new Error("reports page shows no CSV or XML export link");
+      if (n === "documents" && !/DEMO/.test(txt)) throw new Error("documents page shows no demo document");
       if (n === "health" && !/\d/.test(txt)) throw new Error("health page shows no check value");
       if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
     }
@@ -106,6 +107,24 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     debug.push("import check text: " + it.replace(/\n/g, " | ").slice(-200));
     if (/Server answered|exception|Traceback|Not permitted/.test(it) || !/1/.test(it)) throw new Error("import check did not report a valid file");
     await page.screenshot({ path: OUT + "/import-checked-ar.png" });
+    await page.evaluate(() => { const ta = document.getElementById("wi-text"); ta.value = '<logs xmlns="http://www.witsml.org/schemas/1series"><log><name>CI sample</name><logData><mnemonicList>DEPTH,HKLD</mnemonicList><unitList>m,kN</unitList><data>100,200</data><data>101,210</data></logData></log></logs>'; ta.dispatchEvent(new Event("input")); document.getElementById("wi-run").click(); });
+    await sleep(1200);
+    const wt = await page.evaluate(() => document.querySelector(".main").innerText);
+    debug.push("witsml text: " + wt.replace(/\n/g, " | ").slice(-300));
+    if (!/DEPTH/.test(wt) || !/101/.test(wt)) throw new Error("witsml preview did not show the curves");
+    await page.evaluate(() => document.getElementById("wi-run").scrollIntoView());
+    await page.screenshot({ path: OUT + "/import-witsml-ar.png" });
+    // client portal: a client-only user sees one nav item and only client-visible documents
+    await page.evaluate(async () => { await fetch("/api/method/logout"); });
+    const lg3 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.client@test.example.com", pwd: "ci-throwaway-1" }) })).status);
+    debug.push("client login " + lg3);
+    await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button", { timeout: 20000 });
+    await sleep(1500);
+    const cl = await page.evaluate(() => ({ nav: document.querySelectorAll(".nav button").length, text: document.querySelector(".main").innerText }));
+    debug.push("client nav " + cl.nav + " text: " + cl.text.replace(/\n/g, " | ").slice(0, 300));
+    await page.screenshot({ path: OUT + "/documents-client-ar.png" });
+    if (cl.nav !== 1 || !/DEMO procedure/.test(cl.text) || /internal inspection/.test(cl.text)) throw new Error("client portal did not show exactly the client-visible documents");
   } catch (e) {
     failed = e;
     debug.push("FAILED " + e.message);

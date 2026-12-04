@@ -5,6 +5,7 @@ import frappe
 VIEWER = "ci.viewer@test.example.com"
 COMPANY_MAN = "ci.companyman@test.example.com"
 ADMIN = "ci.admin@test.example.com"
+CLIENT = "ci.client@test.example.com"
 PASSWORD = "ci-throwaway-1"  # exists only on the ephemeral CI site
 
 
@@ -31,6 +32,13 @@ def seed_ci_demo():
         a = frappe.get_doc({"doctype": "User", "email": ADMIN, "first_name": "CI Admin", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
         a.insert(ignore_permissions=True)
         a.add_roles("System Manager")
+    if not frappe.db.exists("User", CLIENT):
+        c2 = frappe.get_doc({"doctype": "User", "email": CLIENT, "first_name": "CI Client", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
+        c2.insert(ignore_permissions=True)
+        c2.add_roles("Rig Client")
+    for title, kind, rev, until, vis in (("DEMO procedure: well control", "Procedure", "B", None, 1), ("DEMO certificate: top drive", "Equipment certificate", "1", "2027-07-01", 1), ("DEMO internal inspection note", "Inspection report", "A", "2027-04-01", 0)):
+        if not frappe.db.exists("Controlled Document", {"title": title}):
+            frappe.get_doc({"doctype": "Controlled Document", "title": title, "doc_kind": kind, "revision": rev, "valid_until": until, "client_visible": vis, "rig": "DEMO-1"}).insert(ignore_permissions=True)
     if not frappe.db.exists("Daily Report", {"rig": "DEMO-1"}):
         doc = frappe.get_doc({
             "doctype": "Daily Report", "rig": "DEMO-1", "report_date": "2027-05-01", "tour": "Tour 1",

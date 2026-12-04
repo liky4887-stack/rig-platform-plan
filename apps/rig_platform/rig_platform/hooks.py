@@ -16,3 +16,5 @@ scheduler_events = {
 }
 # Hook for later AI monitoring: dotted paths of functions called with a read-only copy of each roll-up summary. Empty for now.
 rig_platform_rollup_observers = []
+permission_query_conditions = {"Controlled Document": "rig_platform.permissions.documents_conditions"}
+has_permission = {"Controlled Document": "rig_platform.permissions.documents_has_permission"}
