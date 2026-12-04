@@ -19,8 +19,8 @@ def seed_ci_demo():
             frappe.get_doc({"doctype": "Rig", "rig_name": name, "current_status": st, "is_pilot_rig": 1 if i == 1 else 0}).insert(ignore_permissions=True)
     if not frappe.db.exists("User", VIEWER):
         u = frappe.get_doc({"doctype": "User", "email": VIEWER, "first_name": "CI Viewer", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
-        u.add_roles("Rig Viewer")
         u.insert(ignore_permissions=True)
+        u.add_roles("Rig Viewer")
     if not frappe.db.exists("Daily Report", {"rig": "DEMO-1"}):
         doc = frappe.get_doc({
             "doctype": "Daily Report", "rig": "DEMO-1", "report_date": "2027-05-01", "tour": "Tour 1",

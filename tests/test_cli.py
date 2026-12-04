@@ -96,3 +96,14 @@ class CiFiles(unittest.TestCase):
         y = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("upload-artifact", y)
         self.assertIn("contents: read", y)
+
+
+class UserHelperOrder(unittest.TestCase):
+    def test_make_user_returns_email_and_adds_roles_after_insert(self):
+        from pathlib import Path
+        src = Path("apps/rig_platform/rig_platform/rig_platform/doctype/rig/test_roles.py").read_text(encoding="utf-8")
+        body = src[src.index("def make_user"):src.index("class TestRoles")]
+        self.assertLess(body.index(".insert("), body.index(".add_roles("))
+        self.assertIn("return email", body)
+        demo = Path("apps/rig_platform/rig_platform/setup/demo.py").read_text(encoding="utf-8")
+        self.assertLess(demo.index("u.insert("), demo.index("u.add_roles("))

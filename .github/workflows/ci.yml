@@ -50,6 +50,7 @@ jobs:
         if: failure()
         run: tail -n 200 "${RUNNER_TEMP:-/tmp}/pilot.log" || true
       - name: Serve the real site and take screenshots (Arabic and English)
+        if: ${{ !cancelled() }}
         run: |
           export PATH="$HOME/pilot/bin:$HOME/.local/bin:$PATH"
           cd "$HOME/pilot/benches/frappe-bench"

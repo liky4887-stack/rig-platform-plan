@@ -9,14 +9,13 @@ RIGHTS = {"read": "read", "write": "write", "create": "create", "submit": "submi
 
 
 def make_user(role: str) -> str:
-    """A new user with a unique email every call. A reused email failed on CI: the insert saw a row that a later read in the
-    same transaction could not (repeatable-read snapshot, row committed on another connection). Unique emails avoid it."""
+    """A new user with a unique email every call. Unique emails keep tests independent. The earlier CI failures were add_roles before insert (add_roles saves)."""
     import uuid
 
     email = f"{role.lower().replace(' ', '.')}.{uuid.uuid4().hex[:8]}@test.example.com"
     u = frappe.get_doc({"doctype": "User", "email": email, "first_name": role, "send_welcome_email": 0, "enabled": 1})
-    u.add_roles(role)
     u.insert(ignore_permissions=True)
+    u.add_roles(role)  # after insert: add_roles saves the doc, so calling it first inserts it and the insert then duplicates
     return email
 
 
