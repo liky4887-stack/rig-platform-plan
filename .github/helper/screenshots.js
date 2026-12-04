@@ -45,6 +45,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "billing" && (!/\u0645\u0644\u062e\u0635/.test(txt) || !/not computed|\u0644\u0645 \u064a\u064f\u062d\u0633\u0628/.test(txt))) throw new Error("billing page did not show the summary and a not-computed cell");
       if (n === "automation" && !document_has(txt)) throw new Error("automation page did not show the boundary line and an alert row");
       if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
+      if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-csv") && !!document.querySelector(".xml-link")))) throw new Error("reports page shows no CSV or XML export link");
       if (n === "health" && !/\d/.test(txt)) throw new Error("health page shows no check value");
       if (n === "import") {
         await page.evaluate(() => { const ta = document.querySelector(".main textarea"); ta.value = "tier_name,rate\nCI-IMPORT-CHECK,10"; ta.dispatchEvent(new Event("input")); [...document.querySelectorAll(".main button")].find((b) => !b.disabled).click(); });

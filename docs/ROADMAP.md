@@ -19,7 +19,7 @@ Setup flow, overview, fleet, reports, proposals, schedule, decisions and actions
 | 9 | KPI dashboard | BUILT: utilisation and NPT per rig and fleet | Metres per hour and cost per metre need depth data. Insights, Metabase or Superset: separate services, owner picks one |
 | 10 | Decision overdue alerts | BUILT (v20) | |
 | 11 | Schedule and Gantt | BUILT (v16) | Rig moves, maintenance windows and crew rotation as rows |
-| 12 | Exports | BUILT now: Arabic-first printable Daily Report (print format, PDF through Frappe). NOT built: IADC DDR XML, CSV and Excel pack | XML needs the XML guide mapped field by field and checked against the IADC XSD (not read yet) |
+| 12 | Exports | BUILT v24 (UNMEASURED on the real site): Arabic-first print format; reports CSV (UTF-8 BOM, formula guard); per-report DRAFT DDR Plus style XML following IADC XML Guide v1.0 draft section 4.14 (activity path), codes below operation level written as 0, well/wellbore uids left out; weekly management pack as PDF (Frappe engine, needs wkhtmltopdf on the site). NOT built: real XSD validation (the IADC schema download is behind a form, OPEN), Excel file (CSV opens in Excel), pack email delivery (OPEN), other DDR sections | Source: https://iadc.org/wp-content/uploads/2019/01/DRAFT-IADC_DDR_Plus_XML_Guide_v1.0-1-24-20191.pdf |
 | 13 | WITSML import | PLANNED, not built | Needs a client with a WITSML source (OPEN). Parser licences not read |
 | 14 | Predictive maintenance, rule-based | BUILT: repeat-failure rule (3 in 90 days) and repair cost per rig | ML only after months of data |
 | 15 | Document control and client portal | PLANNED, not built | A read-only "Rig Client" role plus a procedures and certificates register |

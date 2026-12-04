@@ -8,7 +8,7 @@ def code_map():
 
 def npt_inputs():
     """Activity hours from SIGNED daily reports only (INFERENCE: drafts are not final)."""
-    reports = {r["name"]: r["rig"] for r in frappe.get_all("Daily Report", filters={"docstatus": 1}, fields=["name", "rig"], limit_page_length=0)}
+    reports = {str(r["name"]): r["rig"] for r in frappe.get_all("Daily Report", filters={"docstatus": 1}, fields=["name", "rig"], limit_page_length=0)}
     if not reports:
         return []
     rows = frappe.get_all("Daily Report Activity", filters={"parent": ["in", list(reports)], "parenttype": "Daily Report"}, fields=["parent", "start_time", "end_time", "operation_code"], limit_page_length=0)

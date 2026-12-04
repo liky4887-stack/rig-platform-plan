@@ -49,7 +49,7 @@ class TestOwnerModules(IntegrationTestCase):
     def test_signed_report_is_locked_and_reopening_needs_a_reason(self):
         _rig()
         doc = _signed_report("2027-06-06", "Tour 2", [("00:00:00", "06:00:00", 31)])
-        before = frappe.db.count("Version", {"ref_doctype": "Daily Report", "docname": doc.name})
+        before = frappe.db.count("Version", {"ref_doctype": "Daily Report", "docname": str(doc.name)})
         doc.tour = "Tour 3"
         with self.assertRaises(frappe.exceptions.UpdateAfterSubmitError):
             doc.save()
@@ -59,7 +59,9 @@ class TestOwnerModules(IntegrationTestCase):
         doc.reload()
         doc.reopen_reason = "Wrong hours entered, found by the driller"
         doc.save()
-        self.assertGreater(frappe.db.count("Version", {"ref_doctype": "Daily Report", "docname": doc.name}), before)
+        self.assertEqual(frappe.db.count("Comment", {"reference_doctype": "Daily Report", "reference_name": str(doc.name), "comment_type": "Info", "content": ["like", "%Reopen reason%"]}), 1)
+        after = frappe.db.count("Version", {"ref_doctype": "Daily Report", "docname": str(doc.name)})
+        self.assertGreater(after, before, f"no Version row; track_changes={frappe.get_meta('Daily Report').track_changes} name={doc.name!r} before={before}")
         doc.cancel()
         self.assertEqual(frappe.db.get_value("Daily Report", doc.name, "docstatus"), 2)
 
@@ -152,3 +154,31 @@ class TestHealthImportHome(IntegrationTestCase):
 
     def test_home_for_administrator_is_overview(self):
         self.assertEqual(api.my_home()["home"], "overview")
+
+
+class TestExports(IntegrationTestCase):
+    def test_csv_and_xml_exports(self):
+        _rig()
+        doc = _signed_report("2027-06-07", "Tour 1", [("00:00:00", "06:00:00", 2)])
+        api.export_reports_csv()
+        self.assertEqual(frappe.response["type"], "download")
+        self.assertIn("TEST-RIG-OWN", frappe.response["filecontent"].decode("utf-8"))
+        api.export_ddr_xml(doc.name)
+        self.assertIn(b"<iadcOpsCode>2</iadcOpsCode>", frappe.response["filecontent"])
+
+    def test_xml_refuses_a_draft(self):
+        _rig()
+        d = "2027-06-08 "
+        draft = frappe.get_doc({"doctype": "Daily Report", "rig": RIG, "report_date": "2027-06-08", "tour": "Tour 1", "tour_start": d + "00:00:00", "tour_end": d + "12:00:00", "hours_contractor_dp": 1,
+                                "activities": [{"start_time": d + "00:00:00", "end_time": d + "01:00:00", "operation_code": 2}]}).insert(ignore_permissions=True)
+        with self.assertRaises(frappe.ValidationError):
+            api.export_ddr_xml(draft.name)
+
+    def test_weekly_pack_html_then_pdf_if_engine_exists(self):
+        import shutil
+
+        jobs.generate("Weekly")
+        self.assertIn("Weekly management pack", api._weekly_html())
+        if shutil.which("wkhtmltopdf"):
+            api.weekly_pack_pdf()
+            self.assertTrue(frappe.response["filecontent"].startswith(b"%PDF"))

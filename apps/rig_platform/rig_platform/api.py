@@ -216,3 +216,58 @@ def import_csv(doctype: str, text: str, commit: int = 0) -> dict:
             frappe.get_doc({"doctype": doctype, **row}).insert()
         out["inserted"] = len(res["rows"])
     return out
+
+
+def _download(filename: str, content, mime: str):
+    """Send a file as a browser download (Frappe 'download' response type)."""
+    frappe.response["filename"] = filename
+    frappe.response["filecontent"] = content.encode("utf-8") if isinstance(content, str) else content
+    frappe.response["type"] = "download"
+    frappe.response["content_type"] = mime
+
+
+@frappe.whitelist()
+def export_reports_csv():
+    """All daily reports as CSV (any state; the State column says which). Read access rules apply through get_list."""
+    _login_required()
+    from rig_platform.logic import export
+
+    cols = ["name", "rig", "report_date", "tour", "tour_start", "tour_end", "total_daywork", "docstatus", "signed_by", "fingerprint"]
+    rows = frappe.get_list("Daily Report", fields=cols, order_by="report_date desc", limit_page_length=0)
+    for r in rows:
+        r["docstatus"] = {0: "Draft", 1: "Signed", 2: "Cancelled"}.get(r["docstatus"], r["docstatus"])
+    _download("daily-reports.csv", export.to_csv(cols, rows), "text/csv; charset=utf-8")
+
+
+@frappe.whitelist()
+def export_ddr_xml(name: str):
+    """One SIGNED daily report as a DRAFT DDR Plus style XML (logic/export.py says what is mapped and what is not validated)."""
+    _login_required()
+    from rig_platform.logic import export
+
+    doc = frappe.get_doc("Daily Report", name)
+    doc.check_permission("read")
+    if doc.docstatus != 1:
+        frappe.throw("Only a signed report can be exported")
+    rep = {"report_date": str(doc.report_date), "tour": doc.tour, "rig": doc.rig, "activities": [{"start_time": str(a.start_time), "end_time": str(a.end_time), "operation_code": a.operation_code, "remarks": a.remarks} for a in doc.activities]}
+    _download(f"ddr-{doc.name}.xml", export.ddr_xml(rep), "application/xml; charset=utf-8")
+
+
+def _weekly_html():
+    import json
+
+    from rig_platform.logic import export
+
+    rows = frappe.get_list("Automation Report", filters={"report_type": "Weekly"}, fields=["summary"], order_by="period_end desc", limit_page_length=1)
+    if not rows:
+        frappe.throw("No weekly roll-up exists yet. Run it from the automation page.")
+    return export.pack_html(json.loads(rows[0]["summary"] or "{}"))
+
+
+@frappe.whitelist()
+def weekly_pack_pdf():
+    """The latest weekly roll-up as an Arabic-first PDF (Frappe's PDF engine). Email delivery is OPEN and not built."""
+    _login_required()
+    from frappe.utils.pdf import get_pdf
+
+    _download("weekly-pack.pdf", get_pdf(_weekly_html()), "application/pdf")
