@@ -18,7 +18,7 @@ Every number or rule cites a line of the review as `L<n>`. Labels: MEASURED (com
     python3 -m rigplan breakeven --asks 120000 120000
     python3 -m rigplan schedule
     python3 -m rigplan track due --as-of 2026-12-07
-    python3 -m rigplan report --out status.md
+    python3 -m rigplan report --lang ar --out status.md   # Arabic is the default, --lang en for English
 
 ## Rules
 Nothing merges to main without the owner's written approval. Feature branches only. Open items are listed in `docs/PLAN.md` section 5; placeholders (`app_email`, `app_license`, roles, rates, rig list) are marked OPEN in the code.

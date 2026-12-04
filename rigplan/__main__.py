@@ -4,7 +4,7 @@
   python -m rigplan breakeven [--asks 120000 120000]
   python -m rigplan schedule
   python -m rigplan track list | due [--as-of YYYY-MM-DD] | set ID STATUS [--note TEXT]
-  python -m rigplan report [--out PATH]
+  python -m rigplan report [--lang ar|en] [--out PATH]
 """
 from __future__ import annotations
 
@@ -74,28 +74,50 @@ def cmd_track(a) -> int:
     return 0
 
 
-def render_report(as_of: dt.date) -> str:
+REPORT_TEXT = {
+    "ar": {
+        "title": "الحالة المولّدة ({0})",
+        "intro": "مولّدة من ملف المراجعة. المقاس = محسوب من أسطر الملف هنا. مفتوح = لم يُقرَّر في الملف. عناوين البنود تبقى بالإنجليزية كما في المصدر.",
+        "cost": "التكلفة (مقاس من جدول المقارنة)", "checks": "الفحوص", "items": "البنود", "findings": "الملاحظات", "gaps": "الثغرات (مفتوح)", "none": "لا شيء",
+        "be": "نقطة التعادل {0}: {1} ألف دولار لكل مالك في السنة", "line": "سطر",
+    },
+    "en": {
+        "title": "Generated status ({0})",
+        "intro": "Generated from the review file. Labels: MEASURED = computed from file lines here, OPEN = not decided in the file.",
+        "cost": "Cost (MEASURED from the like-for-like table)", "checks": "Checks", "items": "Items", "findings": "Findings", "gaps": "Gaps (OPEN)", "none": "none",
+        "be": "{0}: break-even ${1}k per owner-year", "line": "L",
+    },
+}
+
+
+def render_report(as_of: dt.date, lang: str = "ar") -> str:
+    T = REPORT_TEXT[lang]
     src, cost, sched, rev = _models()
-    out = [f"# Generated status ({as_of})", "", "Generated from the review file. Labels: MEASURED = computed from file lines here, OPEN = not decided in the file.", ""]
-    out += ["## Cost (MEASURED from the like-for-like table)", ""]
+    dirmark = "\u200f" if lang == "ar" else ""
+    out = [f"# {T['title'].format(as_of)}", "", T["intro"], ""]
+    if lang == "ar":
+        out = ['<div dir="rtl" lang="ar">', ""] + out
+    out += [f"## {T['cost']}", ""]
     for s, name in enumerate(SCEN):
-        out.append(f"- {name}: break-even ${cost.break_even_per_owner_year(s):.1f}k per owner-year")
-    out += ["", "## Checks", ""]
+        out.append("- " + T["be"].format(name, f"{cost.break_even_per_owner_year(s):.1f}"))
+    out += ["", f"## {T['checks']}", ""]
     probs = cost.check() + sched.check_all() + rev.check()
-    out += [f"- {p}" for p in probs] or ["- none"]
-    out += ["", "## Items", ""]
+    out += [f"- {p}" for p in probs] or [f"- {T['none']}"]
+    out += ["", f"## {T['items']}", ""]
     for it in rev.all_items():
-        out.append(f"- {it.id} {it.kind} {it.due or '-'} {it.title} [{it.status}] (L{it.line})")
-    out += ["", "## Findings", ""]
+        out.append(f"- {it.id} {it.kind} {it.due or '-'} {it.title} [{it.status}] ({T['line']}{it.line})")
+    out += ["", f"## {T['findings']}", ""]
     for f in rev.findings:
-        out.append(f"- {f.id} {f.severity}: {f.title} (L{f.line})")
-    out += ["", "## Gaps (OPEN)", ""]
+        out.append(f"- {f.id} {f.severity}: {f.title} ({T['line']}{f.line})")
+    out += ["", f"## {T['gaps']}", ""]
     out += [f"- {g}" for g in rev.gaps]
+    if lang == "ar":
+        out += ["", "</div>"]
     return "\n".join(out) + "\n"
 
 
 def cmd_report(a) -> int:
-    text = render_report(dt.date.today())
+    text = render_report(dt.date.today(), a.lang)
     if a.out:
         open(a.out, "w", encoding="utf-8").write(text)
     else:
@@ -111,7 +133,7 @@ def main(argv=None) -> int:
     sp.add_parser("schedule").set_defaults(f=cmd_schedule)
     t = sp.add_parser("track"); t.add_argument("what", choices=["list", "due", "set"]); t.add_argument("id", nargs="?")
     t.add_argument("status", nargs="?"); t.add_argument("--note"); t.add_argument("--as-of"); t.set_defaults(f=cmd_track)
-    r = sp.add_parser("report"); r.add_argument("--out"); r.set_defaults(f=cmd_report)
+    r = sp.add_parser("report"); r.add_argument("--out"); r.add_argument("--lang", choices=["ar", "en"], default="ar"); r.set_defaults(f=cmd_report)
     a = p.parse_args(argv)
     return a.f(a)
 

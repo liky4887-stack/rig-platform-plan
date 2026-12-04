@@ -1,0 +1,92 @@
+{
+ "source": "data/source/consolidated-review-plan-v3-12.md",
+ "months": 37,
+ "first_label": "Feb 2027",
+ "last_label": "Feb 2030",
+ "rows": [
+  {
+   "start": 1,
+   "end": 2,
+   "dates": "Feb-Mar 2027",
+   "work": "Design and D11 prototypes (P1 to P7). Design approval and scope freeze. Checkpoint 1 (soft read)",
+   "line": 77
+  },
+  {
+   "start": 3,
+   "end": 8,
+   "dates": "Apr-Sep 2027",
+   "work": "R1 build. The production-quality slice comes first. Checkpoint 2 on Aug 31, 2027 (R1 build month 5)",
+   "line": 78
+  },
+  {
+   "start": 9,
+   "end": 11,
+   "dates": "Oct-Dec 2027",
+   "work": "R1 pilot on one rig, at least three months, with a full billing parallel run",
+   "line": 79
+  },
+  {
+   "start": 12,
+   "end": 12,
+   "dates": "Jan 2028",
+   "work": "R1 gate",
+   "line": 80
+  },
+  {
+   "start": 13,
+   "end": 18,
+   "dates": "Feb-Jul 2028",
+   "work": "R1 waves: 3 + 4 + 4 = 11 rigs. R1b built in parallel by a separate build squad",
+   "line": 81
+  },
+  {
+   "start": 19,
+   "end": 21,
+   "dates": "Aug-Oct 2028",
+   "work": "R1b pilot (three months)",
+   "line": 82
+  },
+  {
+   "start": 22,
+   "end": 22,
+   "dates": "Nov 2028",
+   "work": "R1b gate. The copilot track starts. D14 is due",
+   "line": 83
+  },
+  {
+   "start": 23,
+   "end": 27,
+   "dates": "Dec 2028-Apr 2029",
+   "work": "R1b to the fleet. R2 built and piloted. Copilot launch around months 26-27 (Mar-Apr 2029)",
+   "line": 84
+  },
+  {
+   "start": 28,
+   "end": 30,
+   "dates": "May-Jul 2029",
+   "work": "R2 gate and R2 to the fleet. R3 built (after the IEC 62443 review) and piloted on one rig",
+   "line": 85
+  },
+  {
+   "start": 31,
+   "end": 31,
+   "dates": "Aug 2029",
+   "work": "R3 gate",
+   "line": 86
+  },
+  {
+   "start": 31,
+   "end": 32,
+   "dates": "Aug-Sep 2029",
+   "work": "ERPNext v17 upgrade window, between the R3 gate and the R3 rollout. [v3.13, F4] Ends with a regression gate",
+   "line": 87
+  },
+  {
+   "start": 33,
+   "end": 37,
+   "dates": "Oct 2029-Feb 2030",
+   "work": "R3 to the fleet. Payroll parallel runs in Nov-Dec 2029. Payroll live January 2030",
+   "line": 88
+  }
+ ]
+}

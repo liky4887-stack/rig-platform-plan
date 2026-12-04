@@ -47,7 +47,7 @@ class CliTests(unittest.TestCase):
                 os.chdir(old)
 
     def test_report_has_sections_and_no_emdash(self):
-        out = run("report")[1]
+        out = run("report", "--lang", "en")[1]
         for h in ("## Cost", "## Checks", "## Items", "## Findings", "## Gaps"):
             self.assertIn(h, out)
         self.assertNotIn("\u2014", out)
@@ -62,3 +62,12 @@ class TraceDocTests(unittest.TestCase):
         from pathlib import Path
         from rigplan import trace_doc
         self.assertEqual((Path(trace_doc.ROOT) / "docs" / "TRACEABILITY.md").read_text(encoding="utf-8"), trace_doc.render())
+
+
+class ArabicReport(unittest.TestCase):
+    def test_default_report_is_arabic_rtl_with_source_lines(self):
+        out = run("report")[1]
+        self.assertIn('dir="rtl"', out)
+        self.assertIn("## التكلفة", out)
+        self.assertIn("69.4", out)
+        self.assertNotIn("\u2014", out)
