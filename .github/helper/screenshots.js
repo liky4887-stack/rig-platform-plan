@@ -91,7 +91,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     debug.push("tablet stored " + JSON.stringify(found));
     if (!found.data || found.data.length !== 1 || found.data[0].docstatus !== 0) throw new Error("tablet report was not stored as one draft");
     // CSV import check as the throwaway System Manager (the page and API are System Manager only). Check only: nothing is inserted.
-    await page.evaluate(async () => { await fetch("/api/method/logout"); });
+    await page.deleteCookie(...(await page.cookies()));
     const lg2 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.admin@test.example.com", pwd: "ci-throwaway-1" }) })).status);
     debug.push("admin login " + lg2);
     await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
@@ -115,7 +115,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     await page.evaluate(() => document.getElementById("wi-run").scrollIntoView());
     await page.screenshot({ path: OUT + "/import-witsml-ar.png" });
     // client portal: a client-only user sees one nav item and only client-visible documents
-    await page.evaluate(async () => { await fetch("/api/method/logout"); });
+    await page.deleteCookie(...(await page.cookies()));
     const lg3 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.client@test.example.com", pwd: "ci-throwaway-1" }) })).status);
     debug.push("client login " + lg3);
     await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
