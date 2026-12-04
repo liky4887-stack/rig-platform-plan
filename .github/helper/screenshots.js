@@ -36,7 +36,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       await sleep(500);
       await page.screenshot({ path: OUT + "/" + name + ".png" });
     };
-    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"]];
+    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"], [15, "work"]];
     for (const [i, n] of PAGES) {
       await shot(i, n + "-ar");
       const txt = await page.evaluate(() => document.querySelector(".main").innerText);
@@ -45,8 +45,10 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "automation" && !document_has(txt)) throw new Error("automation page did not show the boundary line and an alert row");
       if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
       if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-csv") && !!document.querySelector(".xml-link")))) throw new Error("reports page shows no CSV or XML export link");
+      if (n === "work" && !/\u0645\u0647\u0627\u0645\u064a/.test(txt)) throw new Error("work page did not render");
+      if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-xlsx")))) throw new Error("reports page shows no Excel link");
       if (n === "documents" && !/DEMO/.test(txt)) throw new Error("documents page shows no demo document");
-      if (n === "health" && !/\d/.test(txt)) throw new Error("health page shows no check value");
+      if (n === "health" && (!/\d/.test(txt) || !/DEMO-1/.test(txt))) throw new Error("health page shows no check value or no data-quality row");
       if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
     }
     try {
@@ -73,6 +75,12 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     await page.evaluate(() => { localStorage.setItem("rig_lang", "ar"); localStorage.removeItem("rig_queue"); });
     await page.reload({ waitUntil: "networkidle2" });
     await page.waitForSelector(".nav button");
+    await sleep(1500);
+    const cmw = await page.evaluate(() => document.querySelector(".main").innerText);
+    debug.push("company man landing: " + cmw.replace(/\n/g, " | ").slice(0, 250));
+    await page.screenshot({ path: OUT + "/work-companyman-ar.png" });
+    if (!/\u062f\u0648\u0631: \u0645\u062f\u064a\u0631 \u0627\u0644\u0645\u0648\u0642\u0639/.test(cmw)) throw new Error("company man did not land on the work page");
+    await page.waitForSelector(".nav button");
     await shot(7, "tablet-ar-empty");
     await page.evaluate(() => {
       const set = (id, v) => { document.getElementById(id).value = v; };
@@ -80,6 +88,15 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       set("f-date", "2027-05-02"); set("f-start", "2027-05-02T00:00"); set("f-end", "2027-05-02T12:00"); set("f-hours", "6");
       set("a-start-0", "2027-05-02T00:00"); set("a-end-0", "2027-05-02T06:00"); set("a-code-0", "2"); set("a-rem-0", "CI tablet test");
     });
+    // one generated photo through the real file input, compressed by the page itself
+    await page.evaluate(async () => {
+      const c = document.createElement("canvas"); c.width = 2400; c.height = 1800; const g = c.getContext("2d"); g.fillStyle = "#17a398"; g.fillRect(0, 0, 2400, 1800); g.fillStyle = "#e8604c"; g.fillRect(300, 300, 900, 600);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9));
+      const dt = new DataTransfer(); dt.items.add(new File([blob], "ci-photo.jpg", { type: "image/jpeg" }));
+      const inp = document.getElementById("f-photos"); inp.files = dt.files; inp.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await sleep(1500);
+    debug.push("photo line: " + (await page.evaluate(() => (document.getElementById("tb-photo-n") || {}).textContent)));
     await page.click("#b-save");
     await sleep(2500);
     await page.screenshot({ path: OUT + "/tablet-ar-sent.png" });
@@ -90,6 +107,10 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     });
     debug.push("tablet stored " + JSON.stringify(found));
     if (!found.data || found.data.length !== 1 || found.data[0].docstatus !== 0) throw new Error("tablet report was not stored as one draft");
+    await sleep(2500);
+    const att = await page.evaluate(async (name) => (await (await fetch("/api/resource/File?filters=" + encodeURIComponent(JSON.stringify([["attached_to_doctype", "=", "Daily Report"], ["attached_to_name", "=", String(name)]])) + "&fields=" + encodeURIComponent(JSON.stringify(["file_name", "is_private", "file_size"])))).json()), found.data[0].name);
+    debug.push("photo attachments " + JSON.stringify(att));
+    if (!att.data || att.data.length !== 1 || !att.data[0].is_private || !(att.data[0].file_size > 0 && att.data[0].file_size < 1500000)) throw new Error("the tablet photo was not attached once, private, under 1.5 MB");
     // CSV import check as the throwaway System Manager (the page and API are System Manager only). Check only: nothing is inserted.
     await page.deleteCookie(...(await page.cookies()));
     const lg2 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.admin@test.example.com", pwd: "ci-throwaway-1" }) })).status);
@@ -114,6 +135,12 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     if (!/DEPTH/.test(wt) || !/101/.test(wt)) throw new Error("witsml preview did not show the curves");
     await page.evaluate(() => document.getElementById("wi-run").scrollIntoView());
     await page.screenshot({ path: OUT + "/import-witsml-ar.png" });
+    await page.evaluate(() => document.querySelectorAll(".nav button")[16].click());
+    await sleep(1000);
+    const au = await page.evaluate(() => document.querySelector(".main").innerText);
+    debug.push("audit text: " + au.replace(/\n/g, " | ").slice(0, 300));
+    if (/Server answered|Not permitted/.test(au) || !/\u0633\u062c\u0644 \u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a/.test(au)) throw new Error("change log page did not load for the System Manager");
+    await page.screenshot({ path: OUT + "/audit-ar.png" });
     // client portal: a client-only user sees one nav item and only client-visible documents
     await page.deleteCookie(...(await page.cookies()));
     const lg3 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.client@test.example.com", pwd: "ci-throwaway-1" }) })).status);

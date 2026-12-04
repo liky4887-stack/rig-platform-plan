@@ -11,6 +11,16 @@ from rig_platform import api, jobs
 RIG = "TEST-RIG-OWN"
 
 
+def _real_jpeg(size=(32, 24)):
+    """A small JPEG that PIL can decode (made here, not a file from a phone)."""
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", size, (200, 80, 60)).save(buf, "JPEG")
+    return buf.getvalue()
+
+
 def _rig():
     if not frappe.db.exists("Rig", RIG):
         frappe.get_doc({"doctype": "Rig", "rig_name": RIG, "current_status": "Operating"}).insert(ignore_permissions=True)
@@ -216,3 +226,154 @@ class TestClientPortalAndWitsml(IntegrationTestCase):
         r = api.witsml_preview("<logs><log><logData><mnemonicList>A</mnemonicList><data>5</data></logData></log></logs>")
         self.assertEqual((r["ok"], r["logs"][0]["curves"][0]["last"]), (True, 5.0))
         self.assertEqual(api.witsml_preview("<a>")["error"], "bad_xml")
+
+
+class TestWorkXlsxEmail(IntegrationTestCase):
+    def test_my_work_for_administrator_lists_everything(self):
+        w = api.my_work()
+        self.assertEqual(w["role"], "viewer")  # Administrator holds none of the two internal roles: read-only full view
+        self.assertIn("alerts", w)
+
+    def test_xlsx_export_is_a_zip_with_the_sheet(self):
+        import io
+        import zipfile
+
+        _rig()
+        _signed_report("2027-06-09", "Tour 1", [("00:00:00", "06:00:00", 2)])
+        api.export_reports_xlsx()
+        z = zipfile.ZipFile(io.BytesIO(frappe.response["filecontent"]))
+        self.assertIn(b"TEST-RIG-OWN", z.read("xl/worksheets/sheet1.xml"))
+
+    def test_weekly_email_is_off_by_default(self):
+        before = frappe.db.count("Email Queue")
+        jobs.generate("Weekly")
+        self.assertEqual(frappe.db.count("Email Queue"), before)
+
+
+class TestClientCannotReadInternalApis(IntegrationTestCase):
+    def test_client_only_user_is_refused_by_internal_endpoints(self):
+        email = "test.client2@test.example.com"
+        if not frappe.db.exists("User", email):
+            u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Test Client 2", "send_welcome_email": 0, "enabled": 1}).insert(ignore_permissions=True)
+            u.add_roles("Rig Client")
+        frappe.set_user(email)
+        try:
+            for fn in (api.npt_summary, api.operations_overview, api.automation_overview, api.system_health, api.my_work):
+                with self.assertRaises(frappe.PermissionError, msg=fn.__name__):
+                    fn()
+            self.assertTrue(api.my_home()["client_only"])  # allowed on purpose
+            self.assertIn("rows", api.documents_overview())  # allowed on purpose
+        finally:
+            frappe.set_user("Administrator")
+
+
+class TestPhotos(IntegrationTestCase):
+    JPG = _real_jpeg()
+
+    def _draft(self, cid):
+        _rig()
+        d = "2027-06-10 "
+        return frappe.get_doc({"doctype": "Daily Report", "rig": RIG, "report_date": "2027-06-10", "tour": "Tour 1", "tour_start": d + "00:00:00", "tour_end": d + "12:00:00", "hours_contractor_dp": 1,
+                               "client_id": cid, "activities": [{"start_time": d + "00:00:00", "end_time": d + "01:00:00", "operation_code": 2}]}).insert(ignore_permissions=True)
+
+    def test_photo_attaches_once_to_the_draft_and_caps_at_five(self):
+        cid = "tab-photo-test-1"
+        doc = self._draft(cid)
+        self.assertEqual(api._attach_photo("tab-nobody-yet", 0, self.JPG)["status"], "no_report")
+        self.assertEqual(api._attach_photo(cid, 0, self.JPG)["status"], "stored")
+        self.assertEqual(api._attach_photo(cid, 0, self.JPG)["status"], "duplicate")  # resend
+        self.assertEqual(api._attach_photo(cid, 1, b"GIF89a")["reason"], "not_jpeg")
+        for i in range(1, 5):
+            self.assertEqual(api._attach_photo(cid, i, self.JPG)["status"], "stored")
+        files = frappe.get_all("File", filters={"attached_to_doctype": "Daily Report", "attached_to_name": str(doc.name)}, fields=["file_name", "is_private"])
+        self.assertEqual((len(files), {f["is_private"] for f in files}), (5, {1}))
+
+    def test_signed_report_takes_no_photo(self):
+        _rig()
+        doc = _signed_report("2027-06-11", "Tour 1", [("00:00:00", "06:00:00", 2)])
+        frappe.db.set_value("Daily Report", doc.name, "client_id", "tab-photo-test-2", update_modified=False)
+        self.assertEqual(api._attach_photo("tab-photo-test-2", 0, self.JPG)["status"], "locked")
+
+
+class TestQualityAuditPhotosBackup(IntegrationTestCase):
+    def test_quality_summary_has_a_row_per_rig(self):
+        _rig()
+        q = api.quality_summary()
+        self.assertIn(RIG, {r["rig"] for r in q["rigs"]})
+        self.assertEqual(q["window_days"], 30)
+
+    def test_change_log_lists_reopen_field_names_not_values(self):
+        import json
+
+        _rig()
+        doc = _signed_report("2027-06-12", "Tour 1", [("00:00:00", "06:00:00", 2)])
+        doc.reopen_reason = "Secret wording that must not appear in the log"
+        doc.save(ignore_version=False)
+        out = api.change_log()
+        self.assertIn("Daily Report", out["tracked"])
+        mine = [r for r in out["rows"] if r["doctype"] == "Daily Report" and r["name"] == str(doc.name)]
+        self.assertTrue(any("reopen_reason" in r["fields"] for r in mine), mine)
+        self.assertNotIn("Secret wording", json.dumps(out))
+
+    def test_change_log_refuses_a_viewer(self):
+        email = "test.viewer3@test.example.com"
+        if not frappe.db.exists("User", email):
+            u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Test Viewer 3", "send_welcome_email": 0, "enabled": 1}).insert(ignore_permissions=True)
+            u.add_roles("Rig Viewer")
+        frappe.set_user(email)
+        try:
+            with self.assertRaises(frappe.PermissionError):
+                api.change_log()
+        finally:
+            frappe.set_user("Administrator")
+
+    def test_undecodable_jpeg_is_refused_not_raised(self):
+        self.assertFalse(api._decodable_image(b"\xff\xd8\xff\xe0" + b"0" * 200))
+        self.assertTrue(api._decodable_image(_real_jpeg()))
+
+    def test_photo_counts_and_print_format_show_the_photo(self):
+        cid = "tab-photo-test-3"
+        d = "2027-06-13 "
+        _rig()
+        doc = frappe.get_doc({"doctype": "Daily Report", "rig": RIG, "report_date": "2027-06-13", "tour": "Tour 1", "tour_start": d + "00:00:00", "tour_end": d + "12:00:00", "hours_contractor_dp": 1, "client_id": cid,
+                              "activities": [{"start_time": d + "00:00:00", "end_time": d + "01:00:00", "operation_code": 2}]}).insert(ignore_permissions=True)
+        api._attach_photo(cid, 0, _real_jpeg())
+        self.assertEqual(api.report_photo_counts().get(str(doc.name)), 1)
+        self.assertIn("tab-photo-test-3-0.jpg", frappe.get_print("Daily Report", doc.name, print_format="Rig Daily Report AR"))
+
+    def test_backup_contains_the_app_tables(self):
+        """Backup half of the drill (docs/BACKUP_DRILL.md). The restore half is a manual or separate-site step and is NOT measured here."""
+        import gzip
+        import shutil
+
+        if not (shutil.which("mariadb-dump") or shutil.which("mysqldump")):
+            self.skipTest("no dump binary on this runner")
+        from frappe.utils.backups import new_backup
+
+        b = new_backup(ignore_files=True, force=True)
+        with gzip.open(b.backup_path_db, "rt", encoding="utf-8", errors="replace") as f:
+            sql = f.read()
+        self.assertIn("CREATE TABLE `tabDaily Report`", sql)
+        self.assertIn("CREATE TABLE `tabControlled Document`", sql)
+        # Row content is not asserted: the test data sits in an uncommitted transaction the dump connection cannot see (INFERENCE from the v33 run, where tables were present and the row was not).
+
+
+class TestWitsmlMapAndAsset(IntegrationTestCase):
+    def test_preview_returns_mapped_values_from_synthetic_sample(self):
+        import os
+        from rig_platform import api
+        from rig_platform.setup import demo  # noqa: F401
+        for field, mn in (("Depth", "DEPTH"), ("Hook load", "HKLD")):
+            if not frappe.db.exists("WITSML Curve Map", field):
+                frappe.get_doc({"doctype": "WITSML Curve Map", "platform_field": field, "mnemonic": mn}).insert(ignore_permissions=True)
+        path = os.path.join(frappe.get_app_path("rig_platform"), "..", "..", "..", "data", "synthetic", "witsml-synthetic-sample.xml")
+        if not os.path.exists(path):
+            self.skipTest("synthetic sample not in the installed path")
+        frappe.set_user("Administrator")
+        r = api.witsml_preview(open(path, encoding="utf-8").read())
+        got = {m["platform_field"]: m for m in r["mapped"]}
+        self.assertEqual(got["Depth"]["last"], 102)
+
+    def test_maintenance_rule_accepts_no_asset_and_lists_asset_name_key(self):
+        from rig_platform import data
+        self.assertTrue(all("asset_name" in r for r in data.maintenance_rules()))

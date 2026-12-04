@@ -1,0 +1,14 @@
+# Backup and restore drill (owner-added, roadmap C7)
+
+Status: the BACKUP half is checked by a real-site test (test_backup_contains_the_app_tables: a database dump exists and holds the Daily Report and Controlled Document tables; v33 showed a test row is NOT visible to the dump because the test data is uncommitted, so rows are not asserted). The RESTORE half below is a written procedure. It is NOT measured in CI (I did not guess the restore commands of the CI tool). OPEN.
+
+Internal use only. Run the drill on a COPY site, never on the live one.
+
+1. Backup the live site: `bench --site <live> backup --with-files`. Files land in `sites/<live>/private/backups/` (database dump `.sql.gz`, public and private file archives).
+2. Check the System health page: "Age of last backup" must show hours, not "unknown".
+3. Create a scratch site: `bench new-site restore-drill.local --admin-password <temp>`.
+4. Restore into it: `bench --site restore-drill.local --force restore <dump>.sql.gz --with-public-files <public>.tar --with-private-files <private>.tar`.
+5. `bench --site restore-drill.local migrate`, then compare: number of Rig (expect 12), Daily Report, Controlled Document, and open one signed report: its fingerprint must equal the live one.
+6. Delete the scratch site: `bench drop-site restore-drill.local`.
+Record the date, the counts and who ran it. A backup that was never restored is not proven (INFERENCE from common practice).
+Source for the command names: Frappe bench CLI (backup, restore, new-site, drop-site). Not re-read from the docs in this build: check `bench --help` on your version.

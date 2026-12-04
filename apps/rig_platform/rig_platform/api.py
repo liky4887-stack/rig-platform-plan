@@ -77,10 +77,7 @@ def automation_overview() -> dict:
     """Latest Daily and Weekly roll-up for the self-service page (read-only)."""
     import json
 
-    if frappe.session.user == "Guest":
-        from rig_platform.logic.messages import translate
-
-        frappe.throw(translate("Login required", getattr(frappe.local, "lang", "ar") or "ar"), frappe.PermissionError)
+    _login_required()
     out = {"can_run": bool(_roles() & {"Rig Approver", "System Manager"})}
     for kind in ("Daily", "Weekly"):
         rows = frappe.get_list("Automation Report", filters={"report_type": kind}, fields=["name", "period_start", "period_end", "generated_on", "summary"], order_by="period_end desc", limit_page_length=1)
@@ -100,11 +97,18 @@ def run_rollup(kind: str) -> dict:
     return {"name": jobs.generate(kind)}
 
 
-def _login_required():
+def _login_required(allow_client: bool = False):
+    """Login needed. A client-only user (Rig Client alone) is refused everywhere except where allow_client is set: the internal pages read with get_all,
+    which ignores row permissions, so the guard must be here."""
     if frappe.session.user == "Guest":
         from rig_platform.logic.messages import translate
 
         frappe.throw(translate("Login required", getattr(frappe.local, "lang", "ar") or "ar"), frappe.PermissionError)
+    if not allow_client:
+        from rig_platform.logic import permissions
+
+        if permissions.is_client_only(_roles()):
+            frappe.throw("Not permitted", frappe.PermissionError)
 
 
 @frappe.whitelist()
@@ -149,7 +153,7 @@ def create_invoice_draft(customer: str, item_code: str, company: str) -> dict:
 @frappe.whitelist()
 def my_home() -> dict:
     """Landing page for the signed-in user by role (logic/permissions.home_page)."""
-    _login_required()
+    _login_required(allow_client=True)
     from rig_platform.logic import permissions
 
     return {"home": permissions.home_page(_roles()), "can_import": "System Manager" in _roles(), "client_only": permissions.is_client_only(_roles())}
@@ -277,7 +281,7 @@ def weekly_pack_pdf():
 @frappe.whitelist()
 def documents_overview() -> dict:
     """Controlled documents with status as of today. A client-only user gets only client-visible rows and no internal fields (logic/docs.py)."""
-    _login_required()
+    _login_required(allow_client=True)
     from rig_platform.logic import docs, permissions
 
     client = permissions.is_client_only(_roles())
@@ -294,6 +298,122 @@ def witsml_preview(text: str) -> dict:
     from rig_platform.logic import witsml
 
     try:
-        return {"ok": True, **witsml.summarize(text)}
+        summary = witsml.summarize(text)
+        mapping = {r["platform_field"]: r["mnemonic"] for r in frappe.get_all("WITSML Curve Map", fields=["platform_field", "mnemonic"], limit_page_length=0)}
+        return {"ok": True, **summary, "mapped": witsml.apply_map(summary, mapping)}
     except witsml.WitsmlError as e:
         return {"ok": False, "error": str(e), "logs": []}
+
+
+@frappe.whitelist()
+def my_work() -> dict:
+    """Short list for the signed-in user's role from a fresh roll-up calculation (not stored, not notified). Select only (logic/work.py)."""
+    _login_required()
+    from rig_platform import jobs
+    from rig_platform.logic import work
+
+    today = frappe.utils.getdate(frappe.utils.nowdate())
+    return work.select(jobs._gather("Daily", today), _roles())
+
+
+@frappe.whitelist()
+def export_reports_xlsx():
+    """All daily reports as an Excel file (stdlib writer, logic/xlsx.py)."""
+    _login_required()
+    from rig_platform.logic import xlsx
+
+    cols = ["name", "rig", "report_date", "tour", "tour_start", "tour_end", "total_daywork", "docstatus", "signed_by", "fingerprint"]
+    rows = frappe.get_list("Daily Report", fields=cols, order_by="report_date desc", limit_page_length=0)
+    for r in rows:
+        r["docstatus"] = {0: "Draft", 1: "Signed", 2: "Cancelled"}.get(r["docstatus"], r["docstatus"])
+        for k in ("report_date", "tour_start", "tour_end", "name"):
+            r[k] = str(r[k]) if r.get(k) is not None else None
+    _download("daily-reports.xlsx", xlsx.build(cols, rows), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+def _decodable_image(content: bytes) -> bool:
+    """True only if PIL can fully decode the bytes (Frappe's own File insert does this, and raises OSError on a truncated file)."""
+    import io
+
+    try:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(content)) as im:
+            im.load()
+        return True
+    except Exception:
+        return False
+
+
+def _attach_photo(client_id: str, slot, content: bytes) -> dict:
+    """Attach one compressed JPEG to the DRAFT report that arrived with this client id (logic/photos.py). Private file. Signed reports are never changed."""
+    from rig_platform.logic import photos
+
+    name = frappe.db.get_value("Daily Report", {"client_id": client_id}, "name")
+    if not name:
+        return {"status": "no_report"}  # the report has not arrived yet; the tablet keeps the photo and tries again
+    doc = frappe.get_doc("Daily Report", name)
+    doc.check_permission("write")
+    if doc.docstatus != 0:
+        return {"status": "locked"}
+    existing = frappe.get_all("File", filters={"attached_to_doctype": "Daily Report", "attached_to_name": str(name)}, pluck="file_name", limit_page_length=0)
+    verdict = photos.check(client_id, slot, content, existing)
+    if verdict == "duplicate":
+        return {"status": "duplicate"}
+    if verdict != "ok":
+        return {"status": "rejected", "reason": verdict}
+    if not _decodable_image(content):
+        return {"status": "rejected", "reason": "bad_image"}  # Frappe decodes images on insert and would raise; refuse cleanly instead
+    frappe.get_doc({"doctype": "File", "file_name": photos.file_name(client_id, int(slot)), "attached_to_doctype": "Daily Report", "attached_to_name": str(name), "content": content, "is_private": 1}).insert()
+    return {"status": "stored"}
+
+
+@frappe.whitelist()
+def attach_photo(client_id: str, slot: int = 0) -> dict:
+    """Upload one photo (multipart field 'file'). Needs write permission on the draft report."""
+    _login_required()
+    f = frappe.request.files.get("file") if getattr(frappe, "request", None) else None
+    if not f:
+        frappe.throw("No file")
+    return _attach_photo(client_id, slot, f.read(photos_limit() + 1))
+
+
+def photos_limit() -> int:
+    from rig_platform.logic import photos
+
+    return photos.MAX_BYTES
+
+
+@frappe.whitelist()
+def quality_summary() -> dict:
+    """Data-quality components per rig (logic/quality.py)."""
+    _login_required()
+    from rig_platform.logic import quality
+
+    today = frappe.utils.getdate(frappe.utils.nowdate())
+    rigs = frappe.get_all("Rig", fields=["name", "current_status"], limit_page_length=0)
+    reps = frappe.get_all("Daily Report", fields=["rig", "report_date", "tour", "docstatus"], limit_page_length=0)
+    return {"as_of": str(today), "window_days": quality.WINDOW_DAYS, "rigs": quality.per_rig(rigs, reps, today)}
+
+
+@frappe.whitelist()
+def change_log() -> dict:
+    """Latest changes to tracked documents (field names only). Approver or System Manager."""
+    if not (_roles() & {"Rig Approver", "System Manager"}):
+        frappe.throw("Not permitted", frappe.PermissionError)
+    from rig_platform.logic import audit
+
+    mine = [d["name"] for d in frappe.get_all("DocType", filters={"module": "Rig Platform", "istable": 0, "track_changes": 1}, fields=["name"], limit_page_length=0)]
+    rows = frappe.get_all("Version", filters={"ref_doctype": ["in", mine]}, fields=["creation", "owner", "ref_doctype", "docname", "data"], order_by="creation desc", limit_page_length=200) if mine else []
+    return {"tracked": sorted(mine), "rows": audit.summarize(rows)}
+
+
+@frappe.whitelist()
+def report_photo_counts() -> dict:
+    """Number of attached photos per Daily Report name (for the reports list)."""
+    _login_required()
+    rows = frappe.get_all("File", filters={"attached_to_doctype": "Daily Report", "file_name": ["like", "tab-%"]}, fields=["attached_to_name"], limit_page_length=0)
+    out = {}
+    for r in rows:
+        out[str(r["attached_to_name"])] = out.get(str(r["attached_to_name"]), 0) + 1
+    return out
