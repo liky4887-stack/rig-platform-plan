@@ -1,0 +1,74 @@
+{
+ "doctype": "DocType",
+ "name": "Rig",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "naming_rule": "By fieldname",
+ "autoname": "field:rig_name",
+ "field_order": [
+  "rig_name",
+  "current_status",
+  "is_pilot_rig"
+ ],
+ "fields": [
+  {
+   "fieldname": "rig_name",
+   "fieldtype": "Data",
+   "label": "Rig",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "current_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Operating\nBeing prepared\nIdle",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Review L42: every rig is always in one of three states."
+  },
+  {
+   "fieldname": "is_pilot_rig",
+   "fieldtype": "Check",
+   "label": "Pilot rig",
+   "description": "Review L79: R1 pilots on one rig. Which rig is decision D7 (open)."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

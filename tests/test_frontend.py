@@ -1,0 +1,37 @@
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+from rigplan import frontend_data
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class FrontendTests(unittest.TestCase):
+    def test_schedule_json_is_current(self):
+        self.assertEqual(frontend_data.OUT.read_text(encoding="utf-8"), frontend_data.render())
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_node_suite(self):
+        r = subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "model.test.js")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_page_is_rtl_arabic_first_and_loads_scripts_in_order(self):
+        html = (ROOT / "apps/rig_platform/rig_platform/www/rig-platform.html").read_text(encoding="utf-8")
+        self.assertIn('lang="ar" dir="rtl"', html)
+        self.assertLess(html.index("i18n.js"), html.index("model.js"))
+        self.assertLess(html.index("model.js"), html.index("app.js"))
+
+    def test_app_js_never_uses_innerhtml(self):
+        js = (ROOT / "apps/rig_platform/rig_platform/public/js/app.js").read_text(encoding="utf-8")
+        self.assertNotIn("innerHTML", js)
+
+    def test_css_uses_logical_direction(self):
+        css = (ROOT / "apps/rig_platform/rig_platform/public/css/rig.css").read_text(encoding="utf-8")
+        for bad in ("margin-left", "margin-right", "padding-left", "padding-right", "border-left", "border-right", "text-align:left"):
+            self.assertNotIn(bad, css)
+
+
+if __name__ == "__main__":
+    unittest.main()

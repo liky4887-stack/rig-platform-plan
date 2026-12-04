@@ -1,0 +1,72 @@
+{
+ "doctype": "DocType",
+ "name": "IADC Code",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "naming_rule": "By fieldname",
+ "autoname": "field:code",
+ "field_order": [
+  "code",
+  "code_kind",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "label": "Code",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "code_kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Operation\nActivity\nSub-activity\nEquipment",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "in_list_view": 1,
+   "description": "Import from IADC's downloadable code set after the licence check (docs/SOURCES.md). OPEN: no IADC text is shipped."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

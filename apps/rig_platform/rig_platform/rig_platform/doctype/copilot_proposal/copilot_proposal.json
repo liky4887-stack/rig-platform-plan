@@ -1,0 +1,97 @@
+{
+ "doctype": "DocType",
+ "name": "Copilot Proposal",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "field_order": [
+  "requester",
+  "proposal_text",
+  "ai_drafted",
+  "source_records",
+  "status",
+  "approver"
+ ],
+ "fields": [
+  {
+   "fieldname": "requester",
+   "fieldtype": "Link",
+   "label": "Requested by",
+   "options": "User",
+   "read_only": 1,
+   "description": "Set by the server from the session user (review L112)."
+  },
+  {
+   "fieldname": "proposal_text",
+   "fieldtype": "Text",
+   "label": "Proposal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ai_drafted",
+   "fieldtype": "Check",
+   "label": "AI-drafted",
+   "description": "Review L112: every AI-drafted proposal is marked."
+  },
+  {
+   "fieldname": "source_records",
+   "fieldtype": "Small Text",
+   "label": "Source records",
+   "description": "One record reference per line. Required when AI-drafted."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nApproved\nRejected",
+   "default": "Pending"
+  },
+  {
+   "fieldname": "approver",
+   "fieldtype": "Link",
+   "label": "Decided by",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "create": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

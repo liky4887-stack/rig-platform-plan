@@ -1,0 +1,85 @@
+# UNVERIFIED until the Actions run page of the same SHA shows it. Modelled on frappe/hrms CI (pilot route).
+name: ci
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  toolkit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m unittest discover -s tests -t . -v
+  real-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install bench, ERPNext and the app on a real site
+        run: bash .github/helper/install.sh
+      - name: Run the app tests on the real site
+        run: |
+          export PATH="$HOME/pilot/bin:$HOME/.local/bin:$PATH"
+          cd "$HOME/pilot/benches/frappe-bench"
+          pilot frappe --site test_site run-tests --app rig_platform
+      - name: Pilot log
+        if: always()
+        run: tail -n 200 "${RUNNER_TEMP:-/tmp}/pilot.log" || true
+      - name: Fresh site with demo data, then screenshots (Arabic and English)
+        if: ${{ !cancelled() }}
+        run: |
+          export PATH="$HOME/pilot/bin:$HOME/.local/bin:$PATH"
+          cd "$HOME/pilot/benches/frappe-bench"
+          # a clean site: the test site holds leftovers from the tests, which would break the 12-rig check
+          pilot new-site shot_site --admin-password admin --apps frappe payments erpnext rig_platform --skip-assets
+          # assets: the install used --skip-assets, so build and link them, then check the page's files answer 200
+          pilot build --apps frappe || true
+          pilot build --apps rig_platform --force || true
+          if [ ! -e sites/assets/rig_platform ]; then
+            mkdir -p sites/assets
+            ln -s "$PWD/apps/rig_platform/rig_platform/public" sites/assets/rig_platform
+          fi
+          ls -la sites/assets | head -20
+          pilot frappe --site shot_site set-config -p allow_tests True
+          pilot frappe --site shot_site execute rig_platform.setup.demo.seed_ci_demo
+          echo '127.0.0.1 shot_site' | sudo tee -a /etc/hosts
+          curl --fail --silent --show-error --retry 40 --retry-connrefused --retry-delay 2 -H 'Host: shot_site' http://127.0.0.1:8000/api/method/ping
+          for f in js/i18n.js js/model.js js/app.js css/rig.css data/schedule.json; do
+            echo "asset $f -> $(curl -s -o /dev/null -w '%{http_code}' -H 'Host: shot_site' http://127.0.0.1:8000/assets/rig_platform/$f)"
+          done
+          cd "$GITHUB_WORKSPACE"
+          npm install --no-save puppeteer-core
+          BASE=http://shot_site:8000 OUT="$GITHUB_WORKSPACE/screenshots" node .github/helper/screenshots.js
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-site-screenshots
+          path: |
+            screenshots/*.png
+            screenshots/debug.txt
+          if-no-files-found: warn

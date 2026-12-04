@@ -1,0 +1,57 @@
+{
+ "doctype": "DocType",
+ "name": "Daily Report Crew",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "crew_position",
+  "employee_number",
+  "crew_name",
+  "hours",
+  "injured_initially",
+  "injured_this_tour"
+ ],
+ "fields": [
+  {
+   "fieldname": "crew_position",
+   "fieldtype": "Data",
+   "label": "Crew",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "employee_number",
+   "fieldtype": "Data",
+   "label": "Empl ID No.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "crew_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hours",
+   "fieldtype": "Float",
+   "label": "Hrs",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "injured_initially",
+   "fieldtype": "Check",
+   "label": "Injured initially?"
+  },
+  {
+   "fieldname": "injured_this_tour",
+   "fieldtype": "Check",
+   "label": "Injured in this tour?"
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}
