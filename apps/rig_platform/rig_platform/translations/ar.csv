@@ -1,25 +1,37 @@
 AI-drafted,صياغة آلية
 Activity,نشاط
+Alerts,التنبيهات
 Approved,معتمد
+Automation Report,تقرير آلي
 Being prepared,قيد التجهيز
+Certificate,الشهادة
+Certificate number,رقم الشهادة
 Changed at,وقت التغيير
+Class,الفئة
 Client ID,معرّف العميل
 Code,الرمز
+Code Class,فئة رمز العملية
 Contractor,المقاول
 Copilot Proposal,مقترح المساعد
 Crew,الطاقم
+Crew Certificate,شهادة طاقم
 Crew and safety,الطاقم والسلامة
 Crew on board,الطاقم على الحفارة
+Daily,يومي
 Daily Report,تقرير يومي
 Daily Report Activity,نشاط التقرير اليومي
 Daily Report Crew,طاقم التقرير اليومي
 Date,التاريخ
 Days since last lost time accident,أيام منذ آخر حادث ضياع وقت
 Decided by,قرار بواسطة
+Down,توقف
 Empl ID No.,رقم الموظف
 Equipment,معدات
+Expiry date,تاريخ الانتهاء
 Fingerprint,البصمة
 From,من
+Generated on,وقت الإنشاء
+Headline,العنوان
 Hours,الساعات
 Hours standby,ساعات الانتظار
 Hours w/ contractor D.P.,ساعات مع مشرف المقاول
@@ -32,23 +44,38 @@ Idle,متوقفة
 Injured in this tour?,إصابة في هذه الوردية؟
 Injured initially?,إصابة في البداية؟
 Kind,النوع
+Last service date,تاريخ آخر صيانة
+Maintenance Rule,قاعدة صيانة
+Medical,فحص طبي
 Name,الاسم
+Note,ملاحظة
+On hand,المتوفر
 Operating,قيد التشغيل
 Operation,عملية
+Operation code,رمز العملية
 Operator,المشغّل
 Operator's rep. (name),ممثل المشغّل (الاسم)
+Other,أخرى
 Other report sections,أقسام التقرير الأخرى
 Other sections (JSON),أقسام أخرى (JSON)
+Part code,رمز القطعة
+Part name,اسم القطعة
 Pending,معلّق
+Period end,نهاية الفترة
+Period start,بداية الفترة
 Person,الشخص
 Pilot rig,حفارة تجريبية
+Productive,منتج
 Proposal,المقترح
 Rate,السعر
 Rate Tier,شريحة السعر
 Rate tier,شريحة السعر
 Rejected,مرفوض
 Remarks,ملاحظات
+Reopen reason,سبب إعادة الفتح
+Reorder level,حد إعادة الطلب
 Report No.,رقم التقرير
+Report type,نوع التقرير
 Requested by,مقدّم الطلب
 Rig,حفارة
 Rig Approver,معتمد المقترحات
@@ -57,13 +84,18 @@ Rig Hours Entry,تسجيل ساعات الحفارة
 Rig Platform,منصة الحفارات
 Rig Status Change,تغيير حالة الحفارة
 Rig Viewer,مطّلع على الحفارات
+RigPass,ريج باس
+Service interval (hours),فترة الصيانة (ساعات)
 Signature,التوقيع
 Signed by,وقّعه
 Signer role,دور الموقّع
 Signing app build,إصدار تطبيق التوقيع
 Source records,السجلات المصدرية
+Spare Part,قطعة غيار
+Standby,انتظار
 Status,الحالة
 Sub-activity,نشاط فرعي
+Summary,الملخص
 Tier,الشريحة
 Time log,سجل الوقت
 Time log and daywork,سجل الوقت وساعات العمل
@@ -75,4 +107,7 @@ Tour,الوردية
 Tour 1,الوردية 1
 Tour 2,الوردية 2
 Tour 3,الوردية 3
+Unit cost,تكلفة الوحدة
+Weekly,أسبوعي
 Well No. / Well Name,رقم البئر / اسم البئر
+Well control,التحكم في البئر

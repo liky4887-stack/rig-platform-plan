@@ -66,3 +66,66 @@ def billing_summary() -> dict:
     out = billing.summarize(entries, tiers)
     out["tiers"] = [{"name": k, "rate": v or None} for k, v in sorted(tiers.items())]
     return out
+
+
+def _roles():
+    return set(frappe.get_roles())
+
+
+@frappe.whitelist()
+def automation_overview() -> dict:
+    """Latest Daily and Weekly roll-up for the self-service page (read-only)."""
+    import json
+
+    if frappe.session.user == "Guest":
+        from rig_platform.logic.messages import translate
+
+        frappe.throw(translate("Login required", getattr(frappe.local, "lang", "ar") or "ar"), frappe.PermissionError)
+    out = {"can_run": bool(_roles() & {"Rig Approver", "System Manager"})}
+    for kind in ("Daily", "Weekly"):
+        rows = frappe.get_list("Automation Report", filters={"report_type": kind}, fields=["name", "period_start", "period_end", "generated_on", "summary"], order_by="period_end desc", limit_page_length=1)
+        out[kind.lower()] = None if not rows else {**rows[0], "summary": json.loads(rows[0]["summary"] or "{}")}
+    return out
+
+
+@frappe.whitelist()
+def run_rollup(kind: str) -> dict:
+    """Run a roll-up now. Approver or System Manager only. Same job as the scheduler; it prepares and flags, it does not sign or approve."""
+    if kind not in ("Daily", "Weekly"):
+        frappe.throw("kind must be Daily or Weekly")
+    if not (_roles() & {"Rig Approver", "System Manager"}):
+        frappe.throw("Not permitted", frappe.PermissionError)
+    from rig_platform import jobs
+
+    return {"name": jobs.generate(kind)}
+
+
+def _login_required():
+    if frappe.session.user == "Guest":
+        from rig_platform.logic.messages import translate
+
+        frappe.throw(translate("Login required", getattr(frappe.local, "lang", "ar") or "ar"), frappe.PermissionError)
+
+
+@frappe.whitelist()
+def npt_summary() -> dict:
+    """Utilisation and NPT per rig and fleet from signed reports, using the owner's Code Class mapping (logic/npt.py)."""
+    _login_required()
+    from rig_platform import data
+    from rig_platform.logic import npt
+
+    mapping = data.code_map()
+    out = npt.summarize(data.npt_inputs(), mapping)
+    out["mapped_codes"] = len(mapping)
+    return out
+
+
+@frappe.whitelist()
+def operations_overview() -> dict:
+    """Spares, maintenance by running hours and crew certificates with their status as of today."""
+    _login_required()
+    from rig_platform import data
+    from rig_platform.logic import ops
+
+    today = frappe.utils.getdate(frappe.utils.nowdate())
+    return {"as_of": str(today), "spares": ops.spare_status(data.spares()), "maintenance": ops.maintenance_status(data.maintenance_rules()), "certs": ops.cert_status(data.certificates(), today)}

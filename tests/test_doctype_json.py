@@ -20,8 +20,8 @@ class DocTypeJson(unittest.TestCase):
         cls.dts = load()
         cls.names = {d["name"] for d in cls.dts.values()}
 
-    def test_nine_doctypes(self):
-        self.assertEqual(len(self.dts), 9)
+    def test_fourteen_doctypes(self):
+        self.assertEqual(len(self.dts), 14)
 
     def test_field_order_matches_fields(self):
         for d in self.dts.values():

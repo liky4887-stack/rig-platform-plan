@@ -6,6 +6,7 @@ const BASE = process.env.BASE || "http://127.0.0.1:8000";
 const OUT = process.env.OUT || "screenshots";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const debug = [];
+const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /تقارير يومية ناقصة/.test(txt);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -35,20 +36,20 @@ const debug = [];
       await sleep(500);
       await page.screenshot({ path: OUT + "/" + name + ".png" });
     };
-    await shot(1, "overview-ar");
-    await shot(3, "reports-ar");
-    await shot(5, "schedule-ar");
-    await shot(6, "decisions-ar");
-    await shot(8, "billing-ar");
-    const bill = await page.evaluate(() => document.querySelector(".main").innerText);
-    debug.push("billing text: " + bill.replace(/\n/g, " | ").slice(0, 400));
-    if (!/\u0645\u0644\u062e\u0635/.test(bill) || !/not computed|لم يُحسب/.test(bill)) throw new Error("billing page did not show the summary and a not-computed cell");
-    await shot(0, "flow-ar");
+    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"]];
+    for (const [i, n] of PAGES) {
+      await shot(i, n + "-ar");
+      const txt = await page.evaluate(() => document.querySelector(".main").innerText);
+      debug.push(n + "-ar text: " + txt.replace(/\n/g, " | ").slice(0, 300));
+      if (n === "billing" && (!/\u0645\u0644\u062e\u0635/.test(txt) || !/not computed|\u0644\u0645 \u064a\u064f\u062d\u0633\u0628/.test(txt))) throw new Error("billing page did not show the summary and a not-computed cell");
+      if (n === "automation" && !document_has(txt)) throw new Error("automation page did not show the boundary line and an alert row");
+      if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
+      if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
+    }
     await page.evaluate(() => document.querySelector(".lang").click());
     await sleep(500);
     debug.push("after switch " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));
-    await shot(0, "flow-en");
-    await shot(1, "overview-en");
+    for (const [i, n] of PAGES) await shot(i, n + "-en");
     // tablet form end to end as the throwaway company man: fill, submit, then read the stored draft back from the API
     const lg = await page.evaluate(async () => {
       const r = await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.companyman@test.example.com", pwd: "ci-throwaway-1" }) });

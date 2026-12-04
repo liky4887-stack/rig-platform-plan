@@ -42,6 +42,11 @@ class DailyReport(Document):
         rec = sg.sign_record(self.rig, str(self.report_date), self.signed_by, self.app_build or "", self._signed_payload(), self.signer_role or "Company man")
         self.fingerprint = rec.fingerprint
 
+    def before_cancel(self):
+        # a signed report is locked by Frappe; reopening is a cancel and needs a written reason (owner-added, research item 2). Frappe keeps the Version log.
+        if not (self.reopen_reason or "").strip():
+            frappe.throw(_msg("A written reason is required to reopen a signed report"))
+
 
 def _dt(value):
     from frappe.utils import get_datetime

@@ -7,3 +7,11 @@ app_license = "UNLICENSED"  # OPEN: owner to choose
 required_apps = ["frappe/erpnext"]  # follows frappe/hrms; the review names ERPNext v16 as the record (L44)
 
 after_install = "rig_platform.setup.install.after_install"
+
+# Rule-based automation (jobs.py). Nothing here signs or approves anything.
+scheduler_events = {
+    "daily": ["rig_platform.jobs.daily"],
+    "weekly": ["rig_platform.jobs.weekly"],
+}
+# Hook for later AI monitoring: dotted paths of functions called with a read-only copy of each roll-up summary. Empty for now.
+rig_platform_rollup_observers = []

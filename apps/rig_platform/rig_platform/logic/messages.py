@@ -35,6 +35,8 @@ _P = [
     (r"^offline$", "لا يوجد اتصال"),
     (r"^client id already used on this tablet$", "معرّف العميل مستخدم من قبل على هذا الجهاز اللوحي"),
     (r"^client_id is required$", "معرّف العميل مطلوب"),
+    (r"^A written reason is required to reopen a signed report$", "يلزم سبب مكتوب لإعادة فتح تقرير موقّع"),
+    (r"^This operation code already has a class$", "هذا الرمز له فئة بالفعل"),
     (r"^Login required$", "يلزم تسجيل الدخول"),
 ]
 _C = [(re.compile(p, re.S), a) for p, a in _P]

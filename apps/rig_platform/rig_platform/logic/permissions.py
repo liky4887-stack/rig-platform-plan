@@ -19,6 +19,11 @@ MATRIX = {
     "Rig Hours Entry": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
     "Daily Report": {COMPANY_MAN: (R, W, C, S), APPROVER: (R,), VIEWER: (R,)},
     "Copilot Proposal": {COMPANY_MAN: (R, C), APPROVER: (R, W, C), VIEWER: (R,)},
+    "Automation Report": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
+    "Code Class": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
+    "Spare Part": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
+    "Maintenance Rule": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
+    "Crew Certificate": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
     "IADC Code": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
 }
 

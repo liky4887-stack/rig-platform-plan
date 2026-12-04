@@ -37,7 +37,8 @@
   "operator_rep_name",
   "app_build",
   "fingerprint",
-  "client_id"
+  "client_id",
+  "reopen_reason"
  ],
  "fields": [
   {
@@ -211,6 +212,13 @@
    "label": "Client ID",
    "read_only": 1,
    "description": "Set by the tablet queue so a resend is recognised (logic/offline.py, offline.js)."
+  },
+  {
+   "fieldname": "reopen_reason",
+   "fieldtype": "Small Text",
+   "label": "Reopen reason",
+   "allow_on_submit": 1,
+   "description": "Needed before a signed report can be cancelled (reopened). Only System Manager can cancel. Owner-added (research item 2)."
   }
  ],
  "permissions": [
