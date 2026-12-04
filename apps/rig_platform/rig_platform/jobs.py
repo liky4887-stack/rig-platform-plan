@@ -23,7 +23,7 @@ def _gather(kind, today):
     proposals = frappe.get_all("Copilot Proposal", fields=["status"], limit_page_length=0)
     tiers = {t["name"]: t["rate"] for t in frappe.get_all("Rate Tier", fields=["name", "rate"], limit_page_length=0)}
     bill = billing_logic.summarize(hours, tiers)
-    return rollup.build(kind, today, rigs, reports, hours, proposals, _items(), bill, spares=data.spares(), rules=data.maintenance_rules(), certs=data.certificates())
+    return rollup.build(kind, today, rigs, reports, hours, proposals, _items(), bill, spares=data.spares(), rules=data.maintenance_rules(), certs=data.certificates(), incidents=data.incidents(), repairs=data.repairs())
 
 
 def _users_with(role):

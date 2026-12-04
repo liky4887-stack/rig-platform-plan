@@ -24,6 +24,8 @@ MATRIX = {
     "Spare Part": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
     "Maintenance Rule": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
     "Crew Certificate": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
+    "HSE Incident": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
+    "Repair Log": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
     "IADC Code": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
 }
 
@@ -43,3 +45,14 @@ def permission_rows(doctype: str, submittable: bool = False) -> list:
 
 def allowed(doctype: str, role: str, right: str) -> bool:
     return right in MATRIX[doctype].get(role, ())
+
+
+def home_page(roles) -> str:
+    """Role-based home (owner-added, roadmap C3). The company man lands on the tablet form, the approver on decisions, others on the overview.
+    A landing choice only, not a permission: every page still checks its own access. The first matching role wins (company man before approver)."""
+    roles = set(roles or ())
+    if COMPANY_MAN in roles and ADMIN not in roles:
+        return "tablet"
+    if APPROVER in roles and ADMIN not in roles:
+        return "decisions"
+    return "overview"

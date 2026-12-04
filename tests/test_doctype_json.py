@@ -20,8 +20,8 @@ class DocTypeJson(unittest.TestCase):
         cls.dts = load()
         cls.names = {d["name"] for d in cls.dts.values()}
 
-    def test_fourteen_doctypes(self):
-        self.assertEqual(len(self.dts), 14)
+    def test_sixteen_doctypes(self):
+        self.assertEqual(len(self.dts), 16)
 
     def test_field_order_matches_fields(self):
         for d in self.dts.values():
@@ -33,7 +33,7 @@ class DocTypeJson(unittest.TestCase):
             for f in d["fields"]:
                 self.assertIn(f["fieldtype"], FIELDTYPES, f"{d['name']}.{f['fieldname']}")
                 if f["fieldtype"] in ("Link", "Table"):
-                    self.assertTrue(f["options"] in self.names or f["options"] == "User", f"{d['name']}.{f['fieldname']} -> {f['options']}")
+                    self.assertTrue(f["options"] in self.names or f["options"] in ("User", "Item"), f"{d['name']}.{f['fieldname']} -> {f['options']}")
 
     def test_files_sit_in_matching_folders_with_controllers(self):
         for p in ROOT.glob("*/*.json"):

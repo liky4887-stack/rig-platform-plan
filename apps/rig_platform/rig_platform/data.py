@@ -20,7 +20,12 @@ def npt_inputs():
 
 
 def spares():
-    return frappe.get_all("Spare Part", fields=["name as part_code", "part_name", "rig", "on_hand", "reorder_level", "unit_cost"], limit_page_length=0)
+    rows = frappe.get_all("Spare Part", fields=["name as part_code", "part_name", "rig", "on_hand", "reorder_level", "unit_cost", "item_code"], limit_page_length=0)
+    for r in rows:
+        if r.get("item_code"):  # ERPNext stock is the source when an Item is linked (UNMEASURED on a real site until a stock entry exists)
+            qty = frappe.db.sql("select coalesce(sum(actual_qty), 0) from `tabBin` where item_code=%s", r["item_code"])[0][0]
+            r["on_hand"] = float(qty)
+    return rows
 
 
 def maintenance_rules():
@@ -33,3 +38,11 @@ def maintenance_rules():
 
 def certificates():
     return frappe.get_all("Crew Certificate", fields=["name", "person_name", "certificate_kind", "certificate_number", "expiry_date", "rig"], limit_page_length=0)
+
+
+def incidents():
+    return frappe.get_all("HSE Incident", fields=["name", "incident_date", "rig", "incident_kind", "lost_days", "description", "incident_status"], limit_page_length=0)
+
+
+def repairs():
+    return frappe.get_all("Repair Log", fields=["name", "repair_date", "rig", "equipment", "downtime_hours", "repair_cost", "part_code"], limit_page_length=0)

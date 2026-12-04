@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import datetime as dt
 
+from . import hse as hse_logic
 from . import ops
+from . import repairs as repairs_logic
 
 TOURS = ("Tour 1", "Tour 2", "Tour 3")
 DRAFT_ALERT_DAYS = 2  # INFERENCE: a draft older than this many days is flagged
@@ -26,7 +28,7 @@ def period(kind: str, today: dt.date):
     return (end, end) if kind == "Daily" else (end - dt.timedelta(days=6), end)
 
 
-def build(kind: str, today, rigs, reports, hours, proposals, items, billing, expected_rigs: int = 12, spares=None, rules=None, certs=None) -> dict:
+def build(kind: str, today, rigs, reports, hours, proposals, items, billing, expected_rigs: int = 12, spares=None, rules=None, certs=None, incidents=None, repairs=None) -> dict:
     today = _d(today)
     start, end = period(kind, today)
     days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
@@ -69,6 +71,12 @@ def build(kind: str, today, rigs, reports, hours, proposals, items, billing, exp
     alert("certs_expiring", "medium", len(expiring), (COMPANY_MAN, APPROVER))
     alert("maintenance_due", "high", len(due), (COMPANY_MAN, APPROVER))
     alert("spares_low", "medium", len(low), (COMPANY_MAN, APPROVER))
+    inc = incidents or []
+    lt = [i for i in hse_logic.in_period(inc, start, end) if i["incident_kind"] == "Lost time"]
+    repeat = repairs_logic.repeat_failures(repairs or [], today)
+    alert("hse_lost_time", "high", len(lt), (COMPANY_MAN, APPROVER))
+    alert("hse_open_old", "medium", hse_logic.summarize(inc, today)["open_old"], (COMPANY_MAN, APPROVER))
+    alert("repeat_failure", "high", len(repeat), (COMPANY_MAN, APPROVER))
     alert("dq_rig_count", "high", 1 if len(rigs) != expected_rigs else 0, (APPROVER,))
     alert("dq_fingerprint", "high", len(fp_bad), (APPROVER,))
     alert("dq_hours_not_operating", "medium", len(non_op), (APPROVER,))
@@ -78,7 +86,7 @@ def build(kind: str, today, rigs, reports, hours, proposals, items, billing, exp
         "hours_per_rig": dict(sorted(hours_per_rig.items())), "missing_reports": missing, "unsigned_drafts": drafts, "draft_aging": aging,
         "proposals_pending": pending, "overdue_items": overdue, "billing": {k: billing.get(k) for k in ("total_hours", "total_amount", "rows_without_rate", "amount_complete")},
         "dq": {"fingerprint_missing": fp_bad, "hours_on_non_operating": non_op}, "alerts": alerts,
-        "ops": {"low_stock": [x["part_code"] for x in low], "maintenance_due": [f"{x['rig']}: {x['equipment']}" for x in due], "certs_expired": [c["person_name"] for c in expired], "certs_expiring": [c["person_name"] for c in expiring]},
+        "ops": {"low_stock": [x["part_code"] for x in low], "maintenance_due": [f"{x['rig']}: {x['equipment']}" for x in due], "certs_expired": [c["person_name"] for c in expired], "certs_expiring": [c["person_name"] for c in expiring], "repeat_failures": [f"{x['rig']}: {x['equipment']} x{x['count']}" for x in repeat]},
         "tracker_note": "Decisions and actions are as written in the review, not live.",
     }
 

@@ -11,7 +11,8 @@
   "rig",
   "on_hand",
   "reorder_level",
-  "unit_cost"
+  "unit_cost",
+  "item_code"
  ],
  "fields": [
   {
@@ -48,6 +49,13 @@
    "fieldtype": "Float",
    "label": "Unit cost",
    "description": "0 means not entered; stock value is then not computed."
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "description": "Optional ERPNext Item. When set, on hand is the sum of Bin quantities for that item (read only)."
   }
  ],
  "permissions": [

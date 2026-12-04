@@ -9,6 +9,7 @@ Certificate number,رقم الشهادة
 Changed at,وقت التغيير
 Class,الفئة
 Client ID,معرّف العميل
+Closed,مغلق
 Code,الرمز
 Code Class,فئة رمز العملية
 Contractor,المقاول
@@ -24,13 +25,18 @@ Daily Report Crew,طاقم التقرير اليومي
 Date,التاريخ
 Days since last lost time accident,أيام منذ آخر حادث ضياع وقت
 Decided by,قرار بواسطة
+Description,الوصف
 Down,توقف
+Downtime hours,ساعات التوقف
 Empl ID No.,رقم الموظف
+Environmental,بيئي
 Equipment,معدات
 Expiry date,تاريخ الانتهاء
 Fingerprint,البصمة
+First aid,إسعاف أولي
 From,من
 Generated on,وقت الإنشاء
+HSE Incident,حادث سلامة
 Headline,العنوان
 Hours,الساعات
 Hours standby,ساعات الانتظار
@@ -41,15 +47,24 @@ Hrs,س
 IADC Code,رمز IADC
 IADC operation code (1-34),رمز عملية IADC (1-34)
 Idle,متوقفة
+Incident date,تاريخ الحادث
+Incident status,حالة الحادث
+Incident type,نوع الحادث
 Injured in this tour?,إصابة في هذه الوردية؟
 Injured initially?,إصابة في البداية؟
+Item,صنف
 Kind,النوع
 Last service date,تاريخ آخر صيانة
+Lost days,أيام ضائعة
+Lost time,وقت ضائع
 Maintenance Rule,قاعدة صيانة
 Medical,فحص طبي
+Medical treatment,علاج طبي
 Name,الاسم
+Near miss,حادث وشيك
 Note,ملاحظة
 On hand,المتوفر
+Open,مفتوح
 Operating,قيد التشغيل
 Operation,عملية
 Operation code,رمز العملية
@@ -60,6 +75,7 @@ Other report sections,أقسام التقرير الأخرى
 Other sections (JSON),أقسام أخرى (JSON)
 Part code,رمز القطعة
 Part name,اسم القطعة
+Part used,القطعة المستخدمة
 Pending,معلّق
 Period end,نهاية الفترة
 Period start,بداية الفترة
@@ -74,6 +90,10 @@ Rejected,مرفوض
 Remarks,ملاحظات
 Reopen reason,سبب إعادة الفتح
 Reorder level,حد إعادة الطلب
+Repair Log,سجل إصلاح
+Repair cost,تكلفة الإصلاح
+Repair date,تاريخ الإصلاح
+Repair note,ملاحظة الإصلاح
 Report No.,رقم التقرير
 Report type,نوع التقرير
 Requested by,مقدّم الطلب

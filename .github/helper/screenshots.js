@@ -30,13 +30,14 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     debug.push("lang/dir " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));
     debug.push("enabled nav buttons " + (await page.evaluate(() => [...document.querySelectorAll(".nav button")].map((b) => b.textContent + (b.disabled ? "(off)" : "")).join(" | "))));
     await page.screenshot({ path: OUT + "/first-view-ar.png" });
+    const document_none = (t) => /Server answered|exception|Traceback/.test(t);
     const shot = async (idx, name) => {
       const ok = await page.evaluate((i) => { const b = document.querySelectorAll(".nav button")[i]; if (!b || b.disabled) return false; b.click(); return true; }, idx);
       if (!ok) { debug.push("skipped " + name + " (button disabled)"); return; }
       await sleep(500);
       await page.screenshot({ path: OUT + "/" + name + ".png" });
     };
-    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"]];
+    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"]];
     for (const [i, n] of PAGES) {
       await shot(i, n + "-ar");
       const txt = await page.evaluate(() => document.querySelector(".main").innerText);
@@ -44,8 +45,26 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "billing" && (!/\u0645\u0644\u062e\u0635/.test(txt) || !/not computed|\u0644\u0645 \u064a\u064f\u062d\u0633\u0628/.test(txt))) throw new Error("billing page did not show the summary and a not-computed cell");
       if (n === "automation" && !document_has(txt)) throw new Error("automation page did not show the boundary line and an alert row");
       if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
+      if (n === "health" && !/\d/.test(txt)) throw new Error("health page shows no check value");
+      if (n === "import") {
+        await page.evaluate(() => { const ta = document.querySelector(".main textarea"); ta.value = "tier_name,rate\nCI-IMPORT-CHECK,10"; ta.dispatchEvent(new Event("input")); [...document.querySelectorAll(".main button")].find((b) => !b.disabled).click(); });
+        await sleep(800);
+        const it = await page.evaluate(() => document.querySelector(".main").innerText);
+        debug.push("import check text: " + it.replace(/\n/g, " | ").slice(-200));
+        if (!/1/.test(it) || document_none(it)) throw new Error("import check did not report a valid file");
+        await page.screenshot({ path: OUT + "/import-checked-ar.png" });
+      }
       if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
     }
+    try {
+      const rep = await page.evaluate(async () => (await (await fetch("/api/resource/Daily Report?fields=" + encodeURIComponent('["name"]') + "&limit_page_length=1")).json()).data);
+      await page.goto(BASE + "/printview?doctype=Daily%20Report&name=" + encodeURIComponent(rep[0].name) + "&format=Rig%20Daily%20Report%20AR&no_letterhead=1", { waitUntil: "networkidle2" });
+      await sleep(800);
+      await page.screenshot({ path: OUT + "/print-daily-report-ar.png" });
+      debug.push("print view text: " + (await page.evaluate(() => document.body.innerText)).replace(/\n/g, " | ").slice(0, 300));
+      await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
+      await page.waitForSelector(".nav button");
+    } catch (e) { debug.push("print view screenshot skipped: " + e.message); }
     await page.evaluate(() => document.querySelector(".lang").click());
     await sleep(500);
     debug.push("after switch " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));

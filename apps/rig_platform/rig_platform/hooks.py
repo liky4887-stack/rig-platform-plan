@@ -7,6 +7,7 @@ app_license = "UNLICENSED"  # OPEN: owner to choose
 required_apps = ["frappe/erpnext"]  # follows frappe/hrms; the review names ERPNext v16 as the record (L44)
 
 after_install = "rig_platform.setup.install.after_install"
+after_migrate = "rig_platform.setup.install.after_install"  # idempotent: roles, IADC main codes, print format
 
 # Rule-based automation (jobs.py). Nothing here signs or approves anything.
 scheduler_events = {

@@ -96,8 +96,13 @@ class TestRigPlatformMore(IntegrationTestCase):
             frappe.get_doc({"doctype": "Daily Report", "rig": "TEST-RIG-6", "report_date": "2027-05-06", "tour": "Tour 9",
                             "tour_start": "2027-05-06 00:00:00", "tour_end": "2027-05-06 12:00:00"}).insert()
 
-    def test_iadc_code_table_ships_empty(self):
-        self.assertEqual(frappe.db.count("IADC Code"), 0)
+    def test_iadc_main_codes_are_imported_once(self):
+        from rig_platform.setup.iadc import import_main_codes
+
+        import_main_codes()
+        self.assertEqual(frappe.db.count("IADC Code"), 34)
+        self.assertEqual(import_main_codes(), 0)
+        self.assertEqual(frappe.db.get_value("IADC Code", "24", "title"), "NON-PRODUCTIVE TIME")
 
     def test_requester_is_stamped_by_server(self):
         p = frappe.get_doc({"doctype": "Copilot Proposal", "proposal_text": "y", "requester": "Guest"}).insert()

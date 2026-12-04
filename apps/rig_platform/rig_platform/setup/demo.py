@@ -65,6 +65,12 @@ def seed_ci_demo():
     if not frappe.db.exists("Crew Certificate", {"person_name": "Demo Person A"}):
         for who, kind, days in (("Demo Person A", "Well control", -10), ("Demo Person B", "RigPass", 12), ("Demo Person C", "Medical", 200)):
             frappe.get_doc({"doctype": "Crew Certificate", "person_name": who, "certificate_kind": kind, "expiry_date": str(td + _dt.timedelta(days=days))}).insert(ignore_permissions=True)
+    if not frappe.db.exists("HSE Incident", {"description": "Demo near miss"}):
+        frappe.get_doc({"doctype": "HSE Incident", "incident_date": str(td - _dt.timedelta(days=2)), "rig": "DEMO-1", "incident_kind": "Near miss", "description": "Demo near miss"}).insert(ignore_permissions=True)
+        frappe.get_doc({"doctype": "HSE Incident", "incident_date": str(td - _dt.timedelta(days=20)), "rig": "DEMO-2", "incident_kind": "Lost time", "lost_days": 2, "description": "Demo lost time", "incident_status": "Closed"}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Repair Log", {"equipment": "DEMO-PUMP"}):
+        for i, cost in enumerate((120, 0, 90)):
+            frappe.get_doc({"doctype": "Repair Log", "repair_date": str(td - _dt.timedelta(days=5 * i + 1)), "rig": "DEMO-1", "equipment": "DEMO-PUMP", "downtime_hours": 3, "repair_cost": cost}).insert(ignore_permissions=True)
     # automation demo: fixed dates so the numbers are the same on every run. The data is fake.
     import datetime as dt
 

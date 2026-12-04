@@ -1,0 +1,142 @@
+{
+ "source": "https://iadc.org/wp-content/uploads/2019/04/DDR-Codes-2-13-2019.pdf",
+ "note": "IADC DDR Plus main code numbers and titles only (copyright 2019 IADC). Definitions are not copied. Internal use only (owner, 5:55 PM Dec 4 2026). Licence terms for software were not stated on the pages read: OPEN.",
+ "codes": [
+  {
+   "code": "1",
+   "title": "RIG UP / TEAR DOWN / RIG MOVE"
+  },
+  {
+   "code": "2",
+   "title": "DRILLING"
+  },
+  {
+   "code": "3",
+   "title": "REAMING"
+  },
+  {
+   "code": "4",
+   "title": "CORING"
+  },
+  {
+   "code": "5",
+   "title": "CIRCULATE & CONDITION MUD"
+  },
+  {
+   "code": "6",
+   "title": "TRIPS"
+  },
+  {
+   "code": "7",
+   "title": "SERVICE/MAINTAIN RIG"
+  },
+  {
+   "code": "8",
+   "title": "REPAIR RIG"
+  },
+  {
+   "code": "9",
+   "title": "REPLACING DRILL LINE"
+  },
+  {
+   "code": "10",
+   "title": "DEVIATION SURVEY"
+  },
+  {
+   "code": "11",
+   "title": "WIRELINE LOGS"
+  },
+  {
+   "code": "12",
+   "title": "RUN CASING & CEMENT"
+  },
+  {
+   "code": "13",
+   "title": "WAIT ON CEMENT"
+  },
+  {
+   "code": "14",
+   "title": "RIG UP/DOWN BOP"
+  },
+  {
+   "code": "15",
+   "title": "TEST BOP"
+  },
+  {
+   "code": "16",
+   "title": "DRILL STEM TEST"
+  },
+  {
+   "code": "17",
+   "title": "PLUG BACK"
+  },
+  {
+   "code": "18",
+   "title": "SQUEEZE CEMENT"
+  },
+  {
+   "code": "19",
+   "title": "FISHING"
+  },
+  {
+   "code": "20",
+   "title": "SPECIALIZED DIRECTIONAL WORK"
+  },
+  {
+   "code": "21",
+   "title": "RUN/RETRIEVE RISER EQUIP."
+  },
+  {
+   "code": "22",
+   "title": "SURFACE TESTING"
+  },
+  {
+   "code": "23",
+   "title": "OTHER"
+  },
+  {
+   "code": "24",
+   "title": "NON-PRODUCTIVE TIME"
+  },
+  {
+   "code": "25",
+   "title": "OPERATING STATUS"
+  },
+  {
+   "code": "26",
+   "title": "SAFETY"
+  },
+  {
+   "code": "27",
+   "title": "WELL CONTROL"
+  },
+  {
+   "code": "28",
+   "title": "COILED TUBING"
+  },
+  {
+   "code": "29",
+   "title": "PERFORATING"
+  },
+  {
+   "code": "30",
+   "title": "TUBING TRIPS"
+  },
+  {
+   "code": "31",
+   "title": "TREATING & WELL COMPLETION"
+  },
+  {
+   "code": "32",
+   "title": "SWABBING"
+  },
+  {
+   "code": "33",
+   "title": "TESTING"
+  },
+  {
+   "code": "34",
+   "title": "SUBSEA INSTALLATIONS"
+  }
+ ]
+}
