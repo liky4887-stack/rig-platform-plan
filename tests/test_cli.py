@@ -1,0 +1,64 @@
+import contextlib
+import io
+import os
+import tempfile
+import unittest
+
+from rigplan import __main__ as cli
+
+
+def run(*args):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = cli.main(list(args))
+    return rc, buf.getvalue()
+
+
+class CliTests(unittest.TestCase):
+    def test_breakeven_prints_f1_numbers(self):
+        rc, out = run("breakeven")
+        self.assertEqual(rc, 0)
+        self.assertIn("69.4", out)
+        self.assertIn("195.3", out)
+
+    def test_asks_are_evaluated(self):
+        rc, out = run("breakeven", "--asks", "120000", "120000")
+        self.assertIn("verdict", out)
+
+    def test_check_and_schedule_run(self):
+        self.assertEqual(run("check")[0], 0)
+        self.assertIn("R4", run("schedule")[1])
+
+    def test_track_list_has_all_items(self):
+        out = run("track", "list")[1]
+        self.assertIn("D1 ", out)
+        self.assertIn("C1 ", out)
+
+    def test_set_unknown_id_fails_and_known_is_recorded(self):
+        old = os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            os.chdir(d)
+            try:
+                with self.assertRaises(KeyError):
+                    run("track", "set", "ZZ9", "Done")
+                self.assertIn("recorded", run("track", "set", "D1", "Done")[1])
+                self.assertTrue(os.path.exists(".rigplan-state.json"))
+            finally:
+                os.chdir(old)
+
+    def test_report_has_sections_and_no_emdash(self):
+        out = run("report")[1]
+        for h in ("## Cost", "## Checks", "## Items", "## Findings", "## Gaps"):
+            self.assertIn(h, out)
+        self.assertNotIn("\u2014", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TraceDocTests(unittest.TestCase):
+    def test_traceability_doc_is_current(self):
+        from pathlib import Path
+        from rigplan import trace_doc
+        self.assertEqual((Path(trace_doc.ROOT) / "docs" / "TRACEABILITY.md").read_text(encoding="utf-8"), trace_doc.render())
