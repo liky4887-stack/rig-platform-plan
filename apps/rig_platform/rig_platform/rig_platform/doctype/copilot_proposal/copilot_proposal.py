@@ -17,13 +17,21 @@ class CopilotProposal(Document):
             return
         before = self.get_doc_before_save()
         if before and self.requester != before.requester:
-            frappe.throw("The requester cannot be changed")
+            frappe.throw(_msg("The requester cannot be changed"))
         if before and before.status == "Pending" and self.status in ("Approved", "Rejected"):
             self.approver = frappe.session.user
             p = logic.Proposal(self.name, self.requester, self.proposal_text, bool(self.ai_drafted), tuple(sources))
             try:
                 logic.approve(p, frappe.session.user) if self.status == "Approved" else logic.reject(p, frappe.session.user)
             except logic.ProposalError as e:
-                frappe.throw(str(e), frappe.PermissionError)
+                frappe.throw(_msg(str(e)), frappe.PermissionError)
         elif before and before.status != "Pending" and self.status != before.status:
-            frappe.throw("A decided proposal cannot change status")
+            frappe.throw(_msg("A decided proposal cannot change status"))
+
+
+def _msg(text):
+    import frappe
+
+    from rig_platform.logic.messages import translate
+
+    return translate(text, getattr(frappe.local, "lang", "ar") or "ar")

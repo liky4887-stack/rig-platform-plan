@@ -62,3 +62,17 @@ def verify(record: SignedReport, payload: dict) -> bool:
     if not valid_fingerprint_text(record.fingerprint):
         return False
     return fingerprint(payload, len(record.fingerprint)) == record.fingerprint
+
+
+def birthday_collision_probability(reports: int, chars: int = MIN_FINGERPRINT_CHARS) -> float:
+    """Chance that at least two of `reports` signed reports share a fingerprint, 1 - exp(-n(n-1)/(2*2^bits)).
+    A collision matters only if someone could pick which two; the fingerprint is a check on a record, not a key."""
+    import math
+
+    bits = BITS_PER_CHAR * chars
+    return -math.expm1(-reports * (reports - 1) / (2.0 * 2.0 ** bits))
+
+
+def guess_probability(chars: int = MIN_FINGERPRINT_CHARS, tries: float = 1.0) -> float:
+    """Chance that one random guess, `tries` times, matches a given fingerprint (second preimage on the shown characters)."""
+    return min(1.0, tries / 2.0 ** (BITS_PER_CHAR * chars))

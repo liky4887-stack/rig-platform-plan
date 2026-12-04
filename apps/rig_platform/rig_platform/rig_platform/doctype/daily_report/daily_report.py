@@ -17,7 +17,7 @@ class DailyReport(Document):
             [{"name": c.crew_name, "hours": c.hours} for c in self.crew]
         )
         if problems:
-            frappe.throw("<br>".join(problems))
+            frappe.throw(_msg("<br>".join(problems)))
 
     def _signed_payload(self) -> dict:
         body = self.payload
@@ -38,7 +38,7 @@ class DailyReport(Document):
 
     def before_submit(self):
         if not self.signed_by:
-            frappe.throw("A signer is required to submit a daily report")
+            frappe.throw(_msg("A signer is required to submit a daily report"))
         rec = sg.sign_record(self.rig, str(self.report_date), self.signed_by, self.app_build or "", self._signed_payload(), self.signer_role or "Company man")
         self.fingerprint = rec.fingerprint
 
@@ -47,3 +47,11 @@ def _dt(value):
     from frappe.utils import get_datetime
 
     return get_datetime(value)
+
+
+def _msg(text):
+    import frappe
+
+    from rig_platform.logic.messages import translate
+
+    return translate(text, getattr(frappe.local, "lang", "ar") or "ar")

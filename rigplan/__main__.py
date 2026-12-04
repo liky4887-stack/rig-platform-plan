@@ -11,6 +11,9 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "apps" / "rig_platform"))
 
 from .cost import CostModel, SCEN
 from .schedule import Schedule
@@ -116,6 +119,44 @@ def render_report(as_of: dt.date, lang: str = "ar") -> str:
     return "\n".join(out) + "\n"
 
 
+AN = {
+    "ar": {"t": "التحليلات", "i": "الأرقام من نموذج المراجعة. نطاقات المسح اختيارات (استنتاج). مقاس = محسوب هنا، ولا يُعدّ مقاسًا على الموقع الحقيقي إلا بعد صفحة التشغيل.",
+           "a": "حساسية سعر المالك (ألف دولار في السنة لكل مالك)", "s": "تأخر بوابة R3", "sig": "أمان البصمة", "off": "العمل دون اتصال (نموذج المزامنة)", "vol": "حجم البيانات",
+           "ask": "الطلب", "end": "نهاية الطرح", "cost": "تكلفة التأخر (ألف دولار، قبل الاحتياطي)", "col": "احتمال تصادم", "gap": "الثغرة المفتوحة"},
+    "en": {"t": "Analyses", "i": "Numbers come from the review model. Sweep ranges are choices (INFERENCE). MEASURED here means computed here; not measured on the real site until a run page shows it.",
+           "a": "Owner ask sensitivity ($k per owner-year)", "s": "R3 gate slip", "sig": "Fingerprint security", "off": "Offline work (sync model)", "vol": "Data volume",
+           "ask": "Ask", "end": "Rollout end", "cost": "Slip cost ($k, before buffer)", "col": "Collision probability", "gap": "Open gap"},
+}
+
+
+def render_analyses(lang: str = "ar") -> str:
+    from . import sweeps
+    from rig_platform.logic import signature as sg
+    T = AN[lang]
+    src, cost, sched, rev = _models()
+    o = ["# " + T["t"], "", T["i"], "", "## " + T["a"], "", f"| {T['ask']} | LOW | HIGH |", "|---|---|---|"]
+    for r in sweeps.ask_sweep(cost):
+        o.append(f"| {r['ask_k']} | {r['LOW']} ({r['LOW_gap_k']}) | {r['HIGH']} ({r['HIGH_gap_k']}) |")
+    o += ["", f"LOW {sweeps.crossover_ask_k(cost, 0):.1f} / HIGH {sweeps.crossover_ask_k(cost, 1):.1f}", "", "## " + T["s"], "", f"| n | {T['end']} | {T['cost']} |", "|---|---|---|"]
+    for r in sweeps.slip_sweep(sched, cost):
+        o.append(f"| {r['slip_months']} | {r['rollout_end']} | {r['cost_low_k']} to {r['cost_high_k']} |")
+    n = 12 * 37 * 30 * 3
+    o += ["", "## " + T["sig"], "", f"n = {n} reports (12 rigs, 37 months of 30 days, 3 tours: INFERENCE)", ""]
+    for chars in (6, 10, 12):
+        o.append(f"- {chars}: {T['col']} {sg.birthday_collision_probability(n, chars):.3e}")
+    o += ["", "## " + T["off"], "", "logic/offline.py, tests/test_analyses.py", "", f"## {T['gap']}", "", "- no tablet app, no offline client (OPEN)", "- tours per day, activities and crew per tour for data volume are not in the review (OPEN)"]
+    return "\n".join(o) + "\n"
+
+
+def cmd_analyses(a) -> int:
+    text = render_analyses(a.lang)
+    if a.out:
+        open(a.out, "w", encoding="utf-8").write(text)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 def cmd_report(a) -> int:
     text = render_report(dt.date.today(), a.lang)
     if a.out:
@@ -134,6 +175,7 @@ def main(argv=None) -> int:
     t = sp.add_parser("track"); t.add_argument("what", choices=["list", "due", "set"]); t.add_argument("id", nargs="?")
     t.add_argument("status", nargs="?"); t.add_argument("--note"); t.add_argument("--as-of"); t.set_defaults(f=cmd_track)
     r = sp.add_parser("report"); r.add_argument("--out"); r.add_argument("--lang", choices=["ar", "en"], default="ar"); r.set_defaults(f=cmd_report)
+    n = sp.add_parser("analyses"); n.add_argument("--out"); n.add_argument("--lang", choices=["ar", "en"], default="ar"); n.set_defaults(f=cmd_analyses)
     a = p.parse_args(argv)
     return a.f(a)
 

@@ -71,3 +71,28 @@ class ArabicReport(unittest.TestCase):
         self.assertIn("## التكلفة", out)
         self.assertIn("69.4", out)
         self.assertNotIn("\u2014", out)
+
+
+class AnalysesCli(unittest.TestCase):
+    def test_arabic_default_and_numbers(self):
+        out = run("analyses")[1]
+        self.assertIn("## التحليلات".replace("## ", ""), out)
+        self.assertIn("69.4", out)
+        self.assertIn("May 2030", out)
+
+    def test_english(self):
+        self.assertIn("## Owner ask sensitivity", run("analyses", "--lang", "en")[1])
+
+
+class CiFiles(unittest.TestCase):
+    def test_demo_seed_refuses_without_allow_tests(self):
+        from pathlib import Path
+        src = Path("apps/rig_platform/rig_platform/setup/demo.py").read_text(encoding="utf-8")
+        self.assertIn('frappe.conf.get("allow_tests")', src)
+        self.assertLess(src.index("allow_tests"), src.index("insert("))
+
+    def test_workflow_uploads_screenshots_and_least_privilege(self):
+        from pathlib import Path
+        y = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("upload-artifact", y)
+        self.assertIn("contents: read", y)
