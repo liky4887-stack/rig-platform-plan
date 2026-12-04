@@ -48,6 +48,24 @@
    "print": 1,
    "email": 1,
    "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
   }
  ],
  "sort_field": "modified",

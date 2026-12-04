@@ -67,3 +67,37 @@ class DocTypeJson(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PermissionMatrix(unittest.TestCase):
+    def test_json_equals_matrix(self):
+        from rig_platform.logic import permissions as P
+        for d in load().values():
+            if d.get("istable"):
+                continue
+            self.assertEqual(d["permissions"], P.permission_rows(d["name"], bool(d.get("is_submittable"))), d["name"])
+
+    def test_every_parent_doctype_is_in_the_matrix(self):
+        from rig_platform.logic import permissions as P
+        self.assertEqual({d["name"] for d in load().values() if not d.get("istable")}, set(P.MATRIX))
+
+    def test_only_company_man_submits_and_nobody_but_admin_deletes(self):
+        from rig_platform.logic import permissions as P
+        for dt_, roles in P.MATRIX.items():
+            for role, rights in roles.items():
+                self.assertNotIn("delete", rights)
+                if "submit" in rights:
+                    self.assertEqual((dt_, role), ("Daily Report", P.COMPANY_MAN))
+
+    def test_approver_cannot_write_daily_report_and_viewer_is_read_only(self):
+        from rig_platform.logic import permissions as P
+        self.assertFalse(P.allowed("Daily Report", P.APPROVER, "write"))
+        for dt_ in P.MATRIX:
+            self.assertEqual(P.MATRIX[dt_][P.VIEWER], ("read",))
+
+
+class HooksAndRoles(unittest.TestCase):
+    def test_after_install_hook_points_at_ensure_roles_module(self):
+        hooks = (ROOT.parent.parent / "hooks.py").read_text()
+        self.assertIn("rig_platform.setup.install.after_install", hooks)
+        self.assertTrue((ROOT.parent.parent / "setup" / "install.py").exists())

@@ -1,0 +1,40 @@
+"""Role and permission matrix. INFERENCE: the review gives no role list (L111 says Frappe roles, D16 L310 is the
+permissions item). Only the company man (signer, L59) and "AI proposes, people approve" (L49, L112) are in the file.
+The three roles below are the smallest set those lines need. The owner's real list is OPEN (docs/PLAN.md section 5).
+"""
+from __future__ import annotations
+
+COMPANY_MAN = "Rig Company Man"
+APPROVER = "Rig Approver"
+VIEWER = "Rig Viewer"
+ADMIN = "System Manager"
+ROLES = (COMPANY_MAN, APPROVER, VIEWER)
+
+R, W, C, S = "read", "write", "create", "submit"
+
+MATRIX = {
+    "Rig": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
+    "Rig Status Change": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
+    "Rate Tier": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
+    "Rig Hours Entry": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
+    "Daily Report": {COMPANY_MAN: (R, W, C, S), APPROVER: (R,), VIEWER: (R,)},
+    "Copilot Proposal": {COMPANY_MAN: (R, C), APPROVER: (R, W, C), VIEWER: (R,)},
+    "IADC Code": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
+}
+
+ADMIN_RIGHTS = {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "report": 1, "print": 1, "email": 1, "share": 1}
+
+
+def permission_rows(doctype: str, submittable: bool = False) -> list:
+    rows = [{"role": ADMIN, **ADMIN_RIGHTS, **({"submit": 1, "cancel": 1, "amend": 1} if submittable else {})}]
+    for role in ROLES:
+        rights = MATRIX[doctype][role]
+        row = {"role": role, **{r: 1 for r in rights}}
+        if R in rights:
+            row.update({"report": 1, "export": 0})
+        rows.append(row)
+    return rows
+
+
+def allowed(doctype: str, role: str, right: str) -> bool:
+    return right in MATRIX[doctype].get(role, ())
