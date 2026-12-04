@@ -14,6 +14,8 @@ def build() -> dict:
     return {
         "source": "data/source/consolidated-review-plan-v3-12.md",
         "months": last,
+        "kick_year": s.kick_year,
+        "kick_month": s.kick_month,
         "first_label": s.label(1),
         "last_label": s.label(last),
         "rows": [{"start": r.start, "end": r.end, "dates": r.dates, "work": r.work, "line": r.line} for r in s.rows],
