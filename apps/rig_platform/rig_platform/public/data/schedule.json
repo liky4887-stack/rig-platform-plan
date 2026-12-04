@@ -1,6 +1,8 @@
 {
  "source": "data/source/consolidated-review-plan-v3-12.md",
  "months": 37,
+ "kick_year": 2027,
+ "kick_month": 2,
  "first_label": "Feb 2027",
  "last_label": "Feb 2030",
  "rows": [
