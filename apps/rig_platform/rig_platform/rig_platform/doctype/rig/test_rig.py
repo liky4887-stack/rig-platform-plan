@@ -84,7 +84,7 @@ class TestRigPlatformMore(IntegrationTestCase):
         prints = []
         for hrs in (5, 6):
             doc = frappe.get_doc({"doctype": "Daily Report", "rig": "TEST-RIG-5", "report_date": "2027-05-05", "tour": "Tour 1",
-                                  "tour_start": "2027-05-05 00:00:00", "tour_end": "2027-05-05 12:00:00", "hours_standby": hrs,
+                                  "tour_start": "2027-05-05 00:00:00", "tour_end": "2027-05-05 12:00:00", "hours_standby": hrs, "app_build": "ci",
                                   "signed_by": "Administrator"}).insert()
             doc.submit()
             prints.append(doc.fingerprint)
@@ -106,3 +106,10 @@ class TestRigPlatformMore(IntegrationTestCase):
     def test_ai_drafted_proposal_needs_sources(self):
         with self.assertRaises(Exception):
             frappe.get_doc({"doctype": "Copilot Proposal", "proposal_text": "z", "ai_drafted": 1}).insert()
+
+    def test_submit_without_app_build_is_refused(self):
+        frappe.get_doc({"doctype": "Rig", "rig_name": "TEST-RIG-7", "current_status": "Idle"}).insert()
+        doc = frappe.get_doc({"doctype": "Daily Report", "rig": "TEST-RIG-7", "report_date": "2027-05-07", "tour": "Tour 1",
+                              "tour_start": "2027-05-07 00:00:00", "tour_end": "2027-05-07 12:00:00", "signed_by": "Administrator"}).insert()
+        with self.assertRaises(Exception):
+            doc.submit()  # review L132: the app build that signed each report is logged
