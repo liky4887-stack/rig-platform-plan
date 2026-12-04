@@ -6,6 +6,7 @@ const BASE = process.env.BASE || "http://127.0.0.1:8000";
 const OUT = process.env.OUT || "screenshots";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const debug = [];
+const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /تقارير يومية ناقصة/.test(txt);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -35,20 +36,31 @@ const debug = [];
       await sleep(500);
       await page.screenshot({ path: OUT + "/" + name + ".png" });
     };
-    await shot(1, "overview-ar");
-    await shot(3, "reports-ar");
-    await shot(5, "schedule-ar");
-    await shot(6, "decisions-ar");
-    await shot(8, "billing-ar");
-    const bill = await page.evaluate(() => document.querySelector(".main").innerText);
-    debug.push("billing text: " + bill.replace(/\n/g, " | ").slice(0, 400));
-    if (!/\u0645\u0644\u062e\u0635/.test(bill) || !/not computed|لم يُحسب/.test(bill)) throw new Error("billing page did not show the summary and a not-computed cell");
-    await shot(0, "flow-ar");
+    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"]];
+    for (const [i, n] of PAGES) {
+      await shot(i, n + "-ar");
+      const txt = await page.evaluate(() => document.querySelector(".main").innerText);
+      debug.push(n + "-ar text: " + txt.replace(/\n/g, " | ").slice(0, 300));
+      if (n === "billing" && (!/\u0645\u0644\u062e\u0635/.test(txt) || !/not computed|\u0644\u0645 \u064a\u064f\u062d\u0633\u0628/.test(txt))) throw new Error("billing page did not show the summary and a not-computed cell");
+      if (n === "automation" && !document_has(txt)) throw new Error("automation page did not show the boundary line and an alert row");
+      if (n === "kpi" && !/%/.test(txt)) throw new Error("kpi page shows no percentage");
+      if (n === "reports" && !(await page.evaluate(() => !!document.querySelector("#x-csv") && !!document.querySelector(".xml-link")))) throw new Error("reports page shows no CSV or XML export link");
+      if (n === "health" && !/\d/.test(txt)) throw new Error("health page shows no check value");
+      if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
+    }
+    try {
+      const rep = await page.evaluate(async () => (await (await fetch("/api/resource/Daily Report?fields=" + encodeURIComponent('["name"]') + "&limit_page_length=1")).json()).data);
+      await page.goto(BASE + "/printview?doctype=Daily%20Report&name=" + encodeURIComponent(rep[0].name) + "&format=Rig%20Daily%20Report%20AR&no_letterhead=1", { waitUntil: "networkidle2" });
+      await sleep(800);
+      await page.screenshot({ path: OUT + "/print-daily-report-ar.png" });
+      debug.push("print view text: " + (await page.evaluate(() => document.body.innerText)).replace(/\n/g, " | ").slice(0, 300));
+      await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
+      await page.waitForSelector(".nav button");
+    } catch (e) { debug.push("print view screenshot skipped: " + e.message); }
     await page.evaluate(() => document.querySelector(".lang").click());
     await sleep(500);
     debug.push("after switch " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));
-    await shot(0, "flow-en");
-    await shot(1, "overview-en");
+    for (const [i, n] of PAGES) await shot(i, n + "-en");
     // tablet form end to end as the throwaway company man: fill, submit, then read the stored draft back from the API
     const lg = await page.evaluate(async () => {
       const r = await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.companyman@test.example.com", pwd: "ci-throwaway-1" }) });
@@ -77,6 +89,23 @@ const debug = [];
     });
     debug.push("tablet stored " + JSON.stringify(found));
     if (!found.data || found.data.length !== 1 || found.data[0].docstatus !== 0) throw new Error("tablet report was not stored as one draft");
+    // CSV import check as the throwaway System Manager (the page and API are System Manager only). Check only: nothing is inserted.
+    await page.evaluate(async () => { await fetch("/api/method/logout"); });
+    const lg2 = await page.evaluate(async () => (await fetch("/api/method/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usr: "ci.admin@test.example.com", pwd: "ci-throwaway-1" }) })).status);
+    debug.push("admin login " + lg2);
+    await page.goto(BASE + "/rig-platform", { waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button", { timeout: 20000 });
+    await page.evaluate(() => { localStorage.setItem("rig_lang", "ar"); });
+    await page.reload({ waitUntil: "networkidle2" });
+    await page.waitForSelector(".nav button");
+    await page.evaluate(() => document.querySelectorAll(".nav button")[13].click());
+    await sleep(500);
+    await page.evaluate(() => { const ta = document.querySelector(".main textarea"); ta.value = "tier_name,rate\nCI-IMPORT-CHECK,10"; ta.dispatchEvent(new Event("input")); [...document.querySelectorAll(".main button")].find((b) => !b.disabled).click(); });
+    await sleep(1200);
+    const it = await page.evaluate(() => document.querySelector(".main").innerText);
+    debug.push("import check text: " + it.replace(/\n/g, " | ").slice(-200));
+    if (/Server answered|exception|Traceback|Not permitted/.test(it) || !/1/.test(it)) throw new Error("import check did not report a valid file");
+    await page.screenshot({ path: OUT + "/import-checked-ar.png" });
   } catch (e) {
     failed = e;
     debug.push("FAILED " + e.message);

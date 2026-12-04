@@ -1,0 +1,35 @@
+# Roadmap: everything added to the plan (never deleted)
+
+Source: owner voice 5:50 PM, 5:55 PM and 5:56 PM Dec 4 2026 (relayed by main) and `rig-ideas-d91784bf.md`. Internal use only, never sold. Labels: BUILT (code in the repo, tests exist), MEASURED (the Actions run page of the same SHA shows it), INFERENCE, OPEN. Nothing below is MEASURED until main relays the run page. Order is by value (INFERENCE, my judgement); the owner decides.
+
+## A. From the review (done)
+Setup flow, overview, fleet, reports, proposals, schedule, decisions and actions, billing summary, tablet form with offline queue, daily and weekly automation. See README.
+
+## B. Owner-added list, with status
+| # | Item | Status | Next step |
+|---|---|---|---|
+| 1 | NPT and utilisation with IADC codes | BUILT: Code Class mapping, KPI page, 34 IADC main codes imported (titles only) | Owner fills the class mapping. Sub-codes need the code set v2.0 read in full |
+| 2 | Locked reports, audit trail | BUILT: submit lock, Version log, reopen reason | Different-person approval only if the owner asks (review L59 says the company man signs) |
+| 3 | Billing and ERPNext invoice drafts | BUILT: summary, parallel run, draft Sales Invoice endpoint (never submitted) | Real-site proof needs a site with Company, Customer, Item. Owner supplies rates |
+| 4 | Maintenance by hours | BUILT: Maintenance Rule on signed-report hours (proxy) | Equipment run-hours source (OPEN). Auto work orders and ERPNext Asset Maintenance when the asset list exists |
+| 5 | Spares and reorder | BUILT: Spare Part, optional ERPNext Item link reading Bin | Material Request on reorder (needs ERPNext warehouses, OPEN) |
+| 6 | Crew certificates | BUILT: Crew Certificate, expiry alerts | "Can this person work on this rig" check |
+| 7 | Offline tablet extras | BUILT now: draft autosave, last-synced line. NOT built: photo attach, one-writer-per-shift rule, offline signing | Photos need a storage decision; signing offline stays OPEN (L59) |
+| 8 | HSE | BUILT: HSE Incident log, counts, lost days, days since lost time, alerts | Permits and JSA forms. Rates (TRIR) need total hours worked, no source yet |
+| 9 | KPI dashboard | BUILT: utilisation and NPT per rig and fleet | Metres per hour and cost per metre need depth data. Insights, Metabase or Superset: separate services, owner picks one |
+| 10 | Decision overdue alerts | BUILT (v20) | |
+| 11 | Schedule and Gantt | BUILT (v16) | Rig moves, maintenance windows and crew rotation as rows |
+| 12 | Exports | BUILT v24 (UNMEASURED on the real site): Arabic-first print format; reports CSV (UTF-8 BOM, formula guard); per-report DRAFT DDR Plus style XML following IADC XML Guide v1.0 draft section 4.14 (activity path), codes below operation level written as 0, well/wellbore uids left out; weekly management pack as PDF (Frappe engine, needs wkhtmltopdf on the site). NOT built: real XSD validation (the IADC schema download is behind a form, OPEN), Excel file (CSV opens in Excel), pack email delivery (OPEN), other DDR sections | Source: https://iadc.org/wp-content/uploads/2019/01/DRAFT-IADC_DDR_Plus_XML_Guide_v1.0-1-24-20191.pdf |
+| 13 | WITSML import | PLANNED, not built | Needs a client with a WITSML source (OPEN). Parser licences not read |
+| 14 | Predictive maintenance, rule-based | BUILT: repeat-failure rule (3 in 90 days) and repair cost per rig | ML only after months of data |
+| 15 | Document control and client portal | PLANNED, not built | A read-only "Rig Client" role plus a procedures and certificates register |
+
+## C. Beyond the list (my proposals, INFERENCE, for the owner to approve or drop)
+1. [BUILT v23, UNMEASURED on the real site] System health page (offline queue is browser-side, so not shown; that part is NOT built): scheduler last run, last roll-up age, pending offline queue, backup age. High value for a system that runs itself.
+2. [BUILT v23, UNMEASURED] Data import wizard (also Spare Part; check then insert, all or nothing, System Manager only): CSV import for rigs, rate tiers, code classes, crew certificates (the owner-pending data goes in fast).
+3. [BUILT v23 as a landing page only, UNMEASURED; the per-role short lists are NOT built] Role-based home: each role lands on its own short list (company man: today's reports; approver: pending proposals and alerts).
+4. Weekly management pack: the weekly roll-up as an Arabic PDF, sent on a fixed weekday (needs an email account).
+5. Access log and permission report: who saw or changed signed reports (Frappe has the logs; a page makes them usable).
+6. Data-quality score per rig in the roll-up.
+7. Backup and restore drill documented and run in CI.
+Built next in this order if approved: 1, 2, 3.

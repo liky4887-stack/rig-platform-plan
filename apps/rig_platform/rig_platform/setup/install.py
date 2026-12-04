@@ -12,3 +12,9 @@ def ensure_roles():
 
 def after_install():
     ensure_roles()
+    from rig_platform.setup.iadc import import_main_codes
+
+    import_main_codes()
+    from rig_platform.setup.print_format import ensure_print_formats
+
+    ensure_print_formats()

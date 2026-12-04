@@ -4,6 +4,7 @@ import frappe
 
 VIEWER = "ci.viewer@test.example.com"
 COMPANY_MAN = "ci.companyman@test.example.com"
+ADMIN = "ci.admin@test.example.com"
 PASSWORD = "ci-throwaway-1"  # exists only on the ephemeral CI site
 
 
@@ -26,6 +27,10 @@ def seed_ci_demo():
         c = frappe.get_doc({"doctype": "User", "email": COMPANY_MAN, "first_name": "CI Company Man", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
         c.insert(ignore_permissions=True)
         c.add_roles("Rig Company Man")
+    if not frappe.db.exists("User", ADMIN):
+        a = frappe.get_doc({"doctype": "User", "email": ADMIN, "first_name": "CI Admin", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
+        a.insert(ignore_permissions=True)
+        a.add_roles("System Manager")
     if not frappe.db.exists("Daily Report", {"rig": "DEMO-1"}):
         doc = frappe.get_doc({
             "doctype": "Daily Report", "rig": "DEMO-1", "report_date": "2027-05-01", "tour": "Tour 1",
@@ -44,4 +49,38 @@ def seed_ci_demo():
             frappe.get_doc({"doctype": "Rig Hours Entry", "rig": rig, "person": "Administrator", "rate_tier": tier, "hours": hrs, "entry_date": "2027-05-01"}).insert(ignore_permissions=True)
     if not frappe.db.exists("Copilot Proposal", {"proposal_text": "Demo proposal"}):
         frappe.get_doc({"doctype": "Copilot Proposal", "proposal_text": "Demo proposal"}).insert(ignore_permissions=True)
+    # owner-added modules demo (fake data). Class mapping and codes are made up for the demo, not IADC meanings.
+    for code, cls in ((2, "Productive"), (3, "Standby"), (4, "Down")):
+        if not frappe.db.exists("Code Class", {"code": code}):
+            frappe.get_doc({"doctype": "Code Class", "code": code, "activity_class": cls}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Daily Report", {"rig": "DEMO-2"}):
+        d = "2027-05-01 "
+        r2 = frappe.get_doc({"doctype": "Daily Report", "rig": "DEMO-2", "report_date": "2027-05-01", "tour": "Tour 1", "tour_start": d + "00:00:00", "tour_end": d + "12:00:00", "hours_contractor_dp": 8, "signed_by": "Administrator", "app_build": "ci",
+                             "activities": [{"start_time": d + "00:00:00", "end_time": d + "08:00:00", "operation_code": 2}, {"start_time": d + "08:00:00", "end_time": d + "10:00:00", "operation_code": 3}, {"start_time": d + "10:00:00", "end_time": d + "12:00:00", "operation_code": 4}]}).insert(ignore_permissions=True)
+        r2.submit()
+    import datetime as _dt
+
+    td = frappe.utils.getdate(frappe.utils.nowdate())
+    if not frappe.db.exists("Spare Part", "DEMO-FILTER"):
+        frappe.get_doc({"doctype": "Spare Part", "part_code": "DEMO-FILTER", "part_name": "Demo filter", "rig": "DEMO-1", "on_hand": 1, "reorder_level": 3, "unit_cost": 40}).insert(ignore_permissions=True)
+        frappe.get_doc({"doctype": "Spare Part", "part_code": "DEMO-SEAL", "part_name": "Demo seal", "rig": "DEMO-2", "on_hand": 12, "reorder_level": 4}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Maintenance Rule", {"equipment": "DEMO-PUMP"}):
+        frappe.get_doc({"doctype": "Maintenance Rule", "rig": "DEMO-1", "equipment": "DEMO-PUMP", "interval_hours": 8, "last_service_date": "2027-04-01"}).insert(ignore_permissions=True)
+        frappe.get_doc({"doctype": "Maintenance Rule", "rig": "DEMO-2", "equipment": "DEMO-TOPDRIVE", "interval_hours": 500, "last_service_date": "2027-04-01"}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Crew Certificate", {"person_name": "Demo Person A"}):
+        for who, kind, days in (("Demo Person A", "Well control", -10), ("Demo Person B", "RigPass", 12), ("Demo Person C", "Medical", 200)):
+            frappe.get_doc({"doctype": "Crew Certificate", "person_name": who, "certificate_kind": kind, "expiry_date": str(td + _dt.timedelta(days=days))}).insert(ignore_permissions=True)
+    if not frappe.db.exists("HSE Incident", {"description": "Demo near miss"}):
+        frappe.get_doc({"doctype": "HSE Incident", "incident_date": str(td - _dt.timedelta(days=2)), "rig": "DEMO-1", "incident_kind": "Near miss", "description": "Demo near miss"}).insert(ignore_permissions=True)
+        frappe.get_doc({"doctype": "HSE Incident", "incident_date": str(td - _dt.timedelta(days=20)), "rig": "DEMO-2", "incident_kind": "Lost time", "lost_days": 2, "description": "Demo lost time", "incident_status": "Closed"}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Repair Log", {"equipment": "DEMO-PUMP"}):
+        for i, cost in enumerate((120, 0, 90)):
+            frappe.get_doc({"doctype": "Repair Log", "repair_date": str(td - _dt.timedelta(days=5 * i + 1)), "rig": "DEMO-1", "equipment": "DEMO-PUMP", "downtime_hours": 3, "repair_cost": cost}).insert(ignore_permissions=True)
+    # automation demo: fixed dates so the numbers are the same on every run. The data is fake.
+    import datetime as dt
+
+    from rig_platform import jobs
+
+    jobs.generate("Daily", dt.date(2027, 5, 2))
+    jobs.generate("Weekly", dt.date(2027, 5, 3))
     frappe.db.commit()

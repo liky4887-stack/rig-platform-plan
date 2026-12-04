@@ -1,0 +1,93 @@
+{
+ "doctype": "DocType",
+ "name": "HSE Incident",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "track_changes": 1,
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "field_order": [
+  "incident_date",
+  "rig",
+  "incident_kind",
+  "lost_days",
+  "description",
+  "incident_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "incident_date",
+   "fieldtype": "Date",
+   "label": "Incident date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rig",
+   "fieldtype": "Link",
+   "label": "Rig",
+   "options": "Rig",
+   "reqd": 1
+  },
+  {
+   "fieldname": "incident_kind",
+   "fieldtype": "Select",
+   "label": "Incident type",
+   "options": "Near miss\nFirst aid\nMedical treatment\nLost time\nEnvironmental",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lost_days",
+   "fieldtype": "Int",
+   "label": "Lost days"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description",
+   "reqd": 1
+  },
+  {
+   "fieldname": "incident_status",
+   "fieldtype": "Select",
+   "label": "Incident status",
+   "options": "Open\nClosed",
+   "default": "Open",
+   "description": "A person closes it. Automation never does."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ]
+}

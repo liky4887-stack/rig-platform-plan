@@ -1,0 +1,96 @@
+{
+ "doctype": "DocType",
+ "name": "Repair Log",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "track_changes": 1,
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "field_order": [
+  "repair_date",
+  "rig",
+  "equipment",
+  "downtime_hours",
+  "repair_cost",
+  "part_code",
+  "repair_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "repair_date",
+   "fieldtype": "Date",
+   "label": "Repair date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rig",
+   "fieldtype": "Link",
+   "label": "Rig",
+   "options": "Rig",
+   "reqd": 1
+  },
+  {
+   "fieldname": "equipment",
+   "fieldtype": "Data",
+   "label": "Equipment",
+   "reqd": 1
+  },
+  {
+   "fieldname": "downtime_hours",
+   "fieldtype": "Float",
+   "label": "Downtime hours"
+  },
+  {
+   "fieldname": "repair_cost",
+   "fieldtype": "Float",
+   "label": "Repair cost",
+   "description": "0 means not entered."
+  },
+  {
+   "fieldname": "part_code",
+   "fieldtype": "Link",
+   "label": "Part used",
+   "options": "Spare Part"
+  },
+  {
+   "fieldname": "repair_note",
+   "fieldtype": "Small Text",
+   "label": "Repair note"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ]
+}

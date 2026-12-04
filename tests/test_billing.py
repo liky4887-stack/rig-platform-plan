@@ -20,3 +20,12 @@ class BillingTests(unittest.TestCase):
         self.assertEqual((e["rows"], e["total_hours"], e["total_amount"], e["amount_complete"]), ([], 0, None, False))
         c = b.summarize([{"rig": "R1", "rate_tier": "A", "hours": 1}], {"A": 50})
         self.assertTrue(c["amount_complete"])
+
+
+class InvoiceLines(unittest.TestCase):
+    def test_only_rated_rows_become_lines(self):
+        from rig_platform.logic import invoice
+
+        lines, skipped = invoice.build_lines([{"rig": "R1", "rate_tier": "A", "hours": 12.5, "rate": 100.0}, {"rig": "R2", "rate_tier": "B", "hours": 4, "rate": None}])
+        self.assertEqual(lines, [{"description": "R1 / A", "qty": 12.5, "rate": 100.0}])
+        self.assertEqual(skipped, ["R2 / B"])

@@ -1,0 +1,184 @@
+"""Real-site tests for the owner-added modules: NPT, locked reports, spares, maintenance by hours, certificates.
+UNVERIFIED until the Actions run page shows them."""
+import datetime as dt
+import json
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from rig_platform import api, jobs
+
+RIG = "TEST-RIG-OWN"
+
+
+def _rig():
+    if not frappe.db.exists("Rig", RIG):
+        frappe.get_doc({"doctype": "Rig", "rig_name": RIG, "current_status": "Operating"}).insert(ignore_permissions=True)
+
+
+def _class(code, cls):
+    if not frappe.db.exists("Code Class", {"code": code}):
+        frappe.get_doc({"doctype": "Code Class", "code": code, "activity_class": cls}).insert(ignore_permissions=True)
+
+
+def _signed_report(date, tour, acts, hours=8):
+    d = f"{date} "
+    doc = frappe.get_doc({
+        "doctype": "Daily Report", "rig": RIG, "report_date": date, "tour": tour, "tour_start": d + "00:00:00", "tour_end": d + "12:00:00",
+        "hours_contractor_dp": hours, "signed_by": "Administrator", "app_build": "test",
+        "activities": [{"start_time": d + a[0], "end_time": d + a[1], "operation_code": a[2]} for a in acts],
+    }).insert(ignore_permissions=True)
+    doc.submit()
+    return doc
+
+
+class TestOwnerModules(IntegrationTestCase):
+    def test_code_class_is_unique_per_code(self):
+        _class(31, "Productive")
+        with self.assertRaises(frappe.ValidationError):
+            frappe.get_doc({"doctype": "Code Class", "code": 31, "activity_class": "Down"}).insert(ignore_permissions=True)
+
+    def test_npt_uses_the_owner_mapping_and_flags_unmapped(self):
+        _rig(); _class(31, "Productive"); _class(32, "Down")
+        _signed_report("2027-06-05", "Tour 1", [("00:00:00", "06:00:00", 31), ("06:00:00", "08:00:00", 32), ("08:00:00", "10:00:00", 33)])
+        d = api.npt_summary()
+        r = d["rigs"][RIG]
+        self.assertEqual((r["Productive"], r["Down"], r["unmapped"]), (6.0, 2.0, 2.0))
+        self.assertEqual((r["utilisation_pct"], r["npt_pct"], r["complete"]), (75.0, 25.0, False))
+
+    def test_signed_report_is_locked_and_reopening_needs_a_reason(self):
+        _rig()
+        doc = _signed_report("2027-06-06", "Tour 2", [("00:00:00", "06:00:00", 31)])
+        before = frappe.db.count("Version", {"ref_doctype": "Daily Report", "docname": str(doc.name)})
+        doc.tour = "Tour 3"
+        with self.assertRaises(frappe.exceptions.UpdateAfterSubmitError):
+            doc.save()
+        doc.reload()
+        with self.assertRaises(frappe.ValidationError):
+            doc.cancel()
+        doc.reload()
+        doc.reopen_reason = "Wrong hours entered, found by the driller"
+        doc.save(ignore_version=False)  # Frappe turns versioning off while tests run (document.py: ignore_version = frappe.in_test); the real site keeps it on
+        self.assertEqual(frappe.db.count("Comment", {"reference_doctype": "Daily Report", "reference_name": str(doc.name), "comment_type": "Info", "content": ["like", "%Reopen reason%"]}), 1)
+        after = frappe.db.count("Version", {"ref_doctype": "Daily Report", "docname": str(doc.name)})
+        self.assertGreater(after, before, f"no Version row; track_changes={frappe.get_meta('Daily Report').track_changes} name={doc.name!r} before={before}")
+        doc.cancel()
+        self.assertEqual(frappe.db.get_value("Daily Report", doc.name, "docstatus"), 2)
+
+    def test_spares_maintenance_and_certificates(self):
+        _rig()
+        _signed_report("2027-06-08", "Tour 1", [("00:00:00", "06:00:00", 31)], hours=8)
+        frappe.get_doc({"doctype": "Spare Part", "part_code": "TEST-PART-1", "on_hand": 1, "reorder_level": 2, "unit_cost": 50}).insert(ignore_permissions=True)
+        frappe.get_doc({"doctype": "Maintenance Rule", "rig": RIG, "equipment": "TEST-PUMP", "interval_hours": 5, "last_service_date": "2027-06-01"}).insert(ignore_permissions=True)
+        today = frappe.utils.getdate(frappe.utils.nowdate())
+        frappe.get_doc({"doctype": "Crew Certificate", "person_name": "TEST-PERSON-EXP", "certificate_kind": "Well control", "expiry_date": str(today - dt.timedelta(days=3))}).insert(ignore_permissions=True)
+        frappe.get_doc({"doctype": "Crew Certificate", "person_name": "TEST-PERSON-SOON", "certificate_kind": "RigPass", "expiry_date": str(today + dt.timedelta(days=10))}).insert(ignore_permissions=True)
+        o = api.operations_overview()
+        sp = next(x for x in o["spares"] if x["part_code"] == "TEST-PART-1")
+        self.assertEqual((sp["low"], sp["value"]), (True, 50.0))
+        mr = next(x for x in o["maintenance"] if x["equipment"] == "TEST-PUMP")
+        self.assertEqual((mr["status"], mr["hours_since"] >= 8), ("due", True))
+        cs = {c["person_name"]: c["status"] for c in o["certs"]}
+        self.assertEqual((cs["TEST-PERSON-EXP"], cs["TEST-PERSON-SOON"]), ("expired", "expiring"))
+        name = jobs.generate("Daily", dt.date(2027, 9, 1))
+        s = json.loads(frappe.get_doc("Automation Report", name).summary)
+        codes = {a["code"] for a in s["alerts"]}
+        self.assertTrue({"spares_low", "maintenance_due", "certs_expired"} <= codes)
+
+
+class TestInvoiceDraft(IntegrationTestCase):
+    def test_draft_invoice_is_never_submitted(self):
+        company = frappe.db.get_value("Company", {}, "name")
+        customer = frappe.db.get_value("Customer", {}, "name")
+        item = frappe.db.get_value("Item", {"is_sales_item": 1}, "name")
+        if not (company and customer and item):
+            self.skipTest("this site has no Company, Customer and sales Item yet (UNMEASURED here)")
+        tier = frappe.get_doc({"doctype": "Rate Tier", "tier_name": "TEST-TIER-INV", "rate": 10}).insert()
+        _rig()
+        frappe.get_doc({"doctype": "Rig Hours Entry", "rig": RIG, "person": "Administrator", "rate_tier": tier.name, "hours": 3, "entry_date": "2027-06-01"}).insert()
+        r = api.create_invoice_draft(customer, item, company)
+        self.assertEqual(r["docstatus"], 0)
+        self.assertGreaterEqual(r["lines"], 1)
+
+
+class TestHseRepairsPrint(IntegrationTestCase):
+    def test_hse_summary_and_repeat_failure_alert(self):
+        _rig()
+        today = frappe.utils.getdate(frappe.utils.nowdate())
+        for kind, lost in (("Near miss", 0), ("Lost time", 2)):
+            frappe.get_doc({"doctype": "HSE Incident", "incident_date": str(today), "rig": RIG, "incident_kind": kind, "lost_days": lost, "description": "test incident"}).insert(ignore_permissions=True)
+        for i in range(3):
+            frappe.get_doc({"doctype": "Repair Log", "repair_date": str(today - dt.timedelta(days=i)), "rig": RIG, "equipment": "TEST-MUD-PUMP", "downtime_hours": 2, "repair_cost": 100}).insert(ignore_permissions=True)
+        o = api.operations_overview()
+        self.assertGreaterEqual(o["hse"]["by_kind"]["Lost time"], 1)
+        self.assertEqual(o["hse"]["days_since_lost_time"] is not None, True)
+        self.assertTrue(any(x["equipment"] == "TEST-MUD-PUMP" and x["count"] >= 3 for x in o["repeat_failures"]))
+        self.assertGreaterEqual(o["repair_costs"][RIG]["cost"], 300)
+        s = json.loads(frappe.get_doc("Automation Report", jobs.generate("Daily", today + dt.timedelta(days=1))).summary)
+        codes = {a["code"] for a in s["alerts"]}
+        self.assertTrue({"hse_lost_time", "repeat_failure"} <= codes)
+        self.assertEqual(frappe.db.get_value("HSE Incident", {"description": "test incident"}, "incident_status"), "Open")  # automation never closes
+
+    def test_arabic_print_format_renders_a_signed_report(self):
+        _rig()
+        doc = _signed_report("2027-06-09", "Tour 3", [("00:00:00", "06:00:00", 31)])
+        html = frappe.get_print("Daily Report", doc.name, print_format="Rig Daily Report AR")
+        self.assertIn(RIG, html)
+        self.assertIn("التقرير اليومي", html)
+        self.assertIn(doc.fingerprint, html)
+
+
+class TestHealthImportHome(IntegrationTestCase):
+    def test_health_returns_every_check(self):
+        codes = {c["code"] for c in api.system_health()["checks"]}
+        self.assertEqual(codes, {"scheduler", "daily_rollup", "weekly_rollup", "backup", "rig_count", "errors_24h", "code_classes", "rate_tiers"})
+
+    def test_import_checks_then_inserts_and_blocks_existing(self):
+        name = "TEST-IMPORT-TIER"
+        frappe.db.delete("Rate Tier", {"tier_name": name})
+        csv_text = f"tier_name,rate\n{name},12\n"
+        self.assertEqual(api.import_csv("Rate Tier", csv_text, 0)["errors"], [])
+        self.assertFalse(frappe.db.exists("Rate Tier", {"tier_name": name}))  # a check writes nothing
+        self.assertEqual(api.import_csv("Rate Tier", csv_text, 1)["inserted"], 1)
+        again = api.import_csv("Rate Tier", csv_text, 1)
+        self.assertEqual((again["inserted"], again["errors"][0]["code"]), (0, "exists"))
+        frappe.db.delete("Rate Tier", {"tier_name": name})
+
+    def test_import_is_for_system_manager_only(self):
+        frappe.set_user("Guest")
+        try:
+            with self.assertRaises(frappe.PermissionError):
+                api.import_csv("Rig", "rig_name,current_status\nX,Idle")
+        finally:
+            frappe.set_user("Administrator")
+
+    def test_home_for_administrator_is_overview(self):
+        self.assertEqual(api.my_home()["home"], "overview")
+
+
+class TestExports(IntegrationTestCase):
+    def test_csv_and_xml_exports(self):
+        _rig()
+        doc = _signed_report("2027-06-07", "Tour 1", [("00:00:00", "06:00:00", 2)])
+        api.export_reports_csv()
+        self.assertEqual(frappe.response["type"], "download")
+        self.assertIn("TEST-RIG-OWN", frappe.response["filecontent"].decode("utf-8"))
+        api.export_ddr_xml(doc.name)
+        self.assertIn(b"<iadcOpsCode>2</iadcOpsCode>", frappe.response["filecontent"])
+
+    def test_xml_refuses_a_draft(self):
+        _rig()
+        d = "2027-06-08 "
+        draft = frappe.get_doc({"doctype": "Daily Report", "rig": RIG, "report_date": "2027-06-08", "tour": "Tour 1", "tour_start": d + "00:00:00", "tour_end": d + "12:00:00", "hours_contractor_dp": 1,
+                                "activities": [{"start_time": d + "00:00:00", "end_time": d + "01:00:00", "operation_code": 2}]}).insert(ignore_permissions=True)
+        with self.assertRaises(frappe.ValidationError):
+            api.export_ddr_xml(draft.name)
+
+    def test_weekly_pack_html_then_pdf_if_engine_exists(self):
+        import shutil
+
+        jobs.generate("Weekly")
+        self.assertIn("Weekly management pack", api._weekly_html())
+        if shutil.which("wkhtmltopdf"):
+            api.weekly_pack_pdf()
+            self.assertTrue(frappe.response["filecontent"].startswith(b"%PDF"))
