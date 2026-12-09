@@ -50,7 +50,23 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "documents" && !/DEMO/.test(txt)) throw new Error("documents page shows no demo document");
       if (n === "health" && (!/\d/.test(txt) || !/DEMO-1/.test(txt))) throw new Error("health page shows no check value or no data-quality row");
       if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
-      if (n === "rigs" && !/DEMO procedure/.test(txt)) throw new Error("rigs tree shows no demo book for DEMO-1");
+      if (n === "rigs") {
+        // click through every leaf of the tree for DEMO-1: each panel must render its demo content, one screenshot per panel
+        const leaves = [
+          ["books", /DEMO procedure/], ["parts", /Demo filter|DEMO-FILTER/], ["pms", /DEMO-PUMP/],
+          ["onboard", /DEMO Person One/], ["offrig", /DEMO Person Three/], ["location", /Demo field 1/],
+          ["status", /\u0642\u064A\u062F \u0627\u0644\u062A\u0634\u063A\u064A\u0644/], ["type", /Land/], ["mr", /DEMO-PUMP/],
+        ];
+        for (let li = 0; li < leaves.length; li++) {
+          const clicked = await page.evaluate((i) => { const b = document.querySelectorAll(".rt-tree .rt-leaf")[i]; if (!b) return false; b.click(); return true; }, li);
+          if (!clicked) throw new Error("rigs leaf button " + leaves[li][0] + " not found");
+          await sleep(400);
+          const ltxt = await page.evaluate(() => (document.querySelector(".rt-panel") || { innerText: "" }).innerText);
+          debug.push("rigs-" + leaves[li][0] + " text: " + ltxt.replace(/\n/g, " | ").slice(0, 200));
+          if (!leaves[li][1].test(ltxt)) throw new Error("rigs panel " + leaves[li][0] + " did not show its demo content");
+          await page.screenshot({ fullPage: true, path: OUT + "/rigs-" + leaves[li][0] + "-ar.png" });
+        }
+      }
     }
     try {
       const rep = await page.evaluate(async () => (await (await fetch("/api/resource/Daily Report?fields=" + encodeURIComponent('["name"]') + "&limit_page_length=1")).json()).data);
