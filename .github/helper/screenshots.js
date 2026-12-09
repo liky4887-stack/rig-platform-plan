@@ -30,6 +30,10 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
     debug.push("lang/dir " + (await page.evaluate(() => document.documentElement.lang + "/" + document.documentElement.dir)));
     debug.push("enabled nav buttons " + (await page.evaluate(() => [...document.querySelectorAll(".nav button")].map((b) => b.textContent + (b.disabled ? "(off)" : "")).join(" | "))));
     await page.screenshot({ fullPage: true, path: OUT + "/first-view-ar.png" });
+    // the Naqla restyle loads Readex Pro from /assets; a wrong path falls back silently, so check the font really loaded
+    const fontOk = await page.evaluate(() => document.fonts.check('16px "Readex Pro"') && document.fonts.check('700 16px "Readex Pro"', "\u0627"));
+    debug.push("readex pro loaded " + fontOk);
+    if (!fontOk) throw new Error("Readex Pro did not load (woff2 path or @font-face broken)");
     const shot = async (idx, name) => {
       const ok = await page.evaluate((i) => { const b = document.querySelectorAll(".nav button")[i]; if (!b || b.disabled) return false; b.click(); return true; }, idx);
       if (!ok) { debug.push("skipped " + name + " (button disabled)"); return; }

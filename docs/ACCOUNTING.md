@@ -37,7 +37,8 @@ flow, overview, fleet, reports, proposals, schedule, decisions, tablet, billing,
 | WITSML curve map | UNMEASURED (v31); demo mapping and sample are SYNTHETIC | Real curve names need an owner sample |
 | BI tools hosting | NOT MEASURED, docs/BI_DEPLOY.md only | Which tool (OPEN) |
 | IADC DDR XML XSD check | NOT built | The XSD is behind a download form; owner or main must fetch it |
-| Rigs tree dashboard (owner's sketch 2026-12-03) | UNMEASURED (v43) | Rig type option list is a default set (OPEN); read-only page, desk edits |
+| Rigs tree dashboard (owner's sketch 2026-12-03) | UNMEASURED (v43; v44 adds CI proof of every panel) | Rig type option list is a default set (OPEN); read-only page, desk edits |
+| Naqla restyle (all 18 pages, CSS only, Readex Pro self-hosted) | UNMEASURED (v45) | Accent choice (Khatm sky blue) is the builder's pick, swappable; CI now fails if Readex Pro does not load |
 
 ## Known cosmetic items
 Sixth KPI card wraps; long Gantt labels clip; plan text stays in English (from the review, flagged).
