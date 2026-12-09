@@ -52,7 +52,7 @@ Actions run page.
 | S4 | Copilot proposal rules (no self-approval, AI-drafted mark, server-stamped requester) as logic and DocType | L49, L112 | unit tests |
 | S5 | Release gate model (R1 gate checklist, wave planner), report generation | L153, L81, L92 | unit tests |
 | S6 | Final accounting report to the owner | | docs/ACCOUNTING.md (this pass) |
-| S7 | Owner-added modules (docs/OWNER_ADDED.md, docs/ROADMAP.md B, C, D): 18 DocTypes, 17 pages, Arabic-first UI, offline tablet and photos, documents and client role, WITSML preview and curve map, quality, change log | owner messages, not review lines | local tests plus real-site tests and screenshots per CI run |
+| S7 | Owner-added modules (docs/OWNER_ADDED.md, docs/ROADMAP.md B, C, D): 19 DocTypes, 18 pages, Arabic-first UI, offline tablet and photos, documents and client role, WITSML preview and curve map, quality, change log | owner messages, not review lines | local tests plus real-site tests and screenshots per CI run |
 
 S2 rules, each from the review:
 1. Rig status is one of operating, being prepared, idle (L42). A rig is always in exactly one state.

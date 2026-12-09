@@ -36,7 +36,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       await sleep(500);
       await page.screenshot({ fullPage: true, path: OUT + "/" + name + ".png" });
     };
-    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"], [15, "work"]];
+    const PAGES = [[0, "flow"], [1, "overview"], [2, "fleet"], [3, "reports"], [4, "proposals"], [5, "schedule"], [6, "decisions"], [8, "billing"], [9, "automation"], [10, "kpi"], [11, "operations"], [12, "health"], [13, "import"], [14, "documents"], [15, "work"], [17, "rigs"]];
     for (const [i, n] of PAGES) {
       await shot(i, n + "-ar");
       const txt = await page.evaluate(() => document.querySelector(".main").innerText);
@@ -50,6 +50,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
       if (n === "documents" && !/DEMO/.test(txt)) throw new Error("documents page shows no demo document");
       if (n === "health" && (!/\d/.test(txt) || !/DEMO-1/.test(txt))) throw new Error("health page shows no check value or no data-quality row");
       if (n === "operations" && !/TEST|DEMO/.test(txt)) throw new Error("operations page shows no demo record");
+      if (n === "rigs" && !/DEMO procedure/.test(txt)) throw new Error("rigs tree shows no demo book for DEMO-1");
     }
     try {
       const rep = await page.evaluate(async () => (await (await fetch("/api/resource/Daily Report?fields=" + encodeURIComponent('["name"]') + "&limit_page_length=1")).json()).data);

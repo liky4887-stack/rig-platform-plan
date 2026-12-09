@@ -19,7 +19,7 @@ def seed_ci_demo():
     for i, st in enumerate(statuses, 1):
         name = f"DEMO-{i}"
         if not frappe.db.exists("Rig", name):
-            frappe.get_doc({"doctype": "Rig", "rig_name": name, "current_status": st, "is_pilot_rig": 1 if i == 1 else 0}).insert(ignore_permissions=True)
+            frappe.get_doc({"doctype": "Rig", "rig_name": name, "current_status": st, "rig_type": "Jack-up" if i == 3 else "Land", "location": f"Demo field {i}", "is_pilot_rig": 1 if i == 1 else 0}).insert(ignore_permissions=True)
     if not frappe.db.exists("User", VIEWER):
         u = frappe.get_doc({"doctype": "User", "email": VIEWER, "first_name": "CI Viewer", "send_welcome_email": 0, "enabled": 1, "new_password": PASSWORD, "language": "ar"})
         u.insert(ignore_permissions=True)
@@ -75,6 +75,12 @@ def seed_ci_demo():
     for field, mn in (("Depth", "DEPTH"), ("Hook load", "HKLD")):  # DEMO mapping for the synthetic sample only, not a real source's names
         if not frappe.db.exists("WITSML Curve Map", field):
             frappe.get_doc({"doctype": "WITSML Curve Map", "platform_field": field, "mnemonic": mn}).insert(ignore_permissions=True)
+    # rigs tree demo (owner's sketch 2026-12-03): crew split on board / off rig and one repair in the MR history. Fake people, CI only.
+    for person, pos, rig, st2 in (("DEMO Person One", "Driller", "DEMO-1", "On board"), ("DEMO Person Two", "Roustabout", "DEMO-1", "On board"), ("DEMO Person Three", "Mechanic", None, "Off rig")):
+        if not frappe.db.exists("Crew Member", {"person_name": person}):
+            frappe.get_doc({"doctype": "Crew Member", "person_name": person, "position": pos, "rig": rig, "status": st2}).insert(ignore_permissions=True)
+    if not frappe.db.exists("Repair Log", {"rig": "DEMO-1"}):
+        frappe.get_doc({"doctype": "Repair Log", "rig": "DEMO-1", "equipment": "DEMO-PUMP", "repair_date": "2027-04-15", "downtime_hours": 4, "repair_cost": 1200, "part_code": "DEMO-FILTER"}).insert(ignore_permissions=True)
     if not frappe.db.exists("Maintenance Rule", {"equipment": "DEMO-PUMP"}):
         frappe.get_doc({"doctype": "Maintenance Rule", "rig": "DEMO-1", "equipment": "DEMO-PUMP", "interval_hours": 8, "last_service_date": "2027-04-01"}).insert(ignore_permissions=True)
         frappe.get_doc({"doctype": "Maintenance Rule", "rig": "DEMO-2", "equipment": "DEMO-TOPDRIVE", "interval_hours": 500, "last_service_date": "2027-04-01"}).insert(ignore_permissions=True)

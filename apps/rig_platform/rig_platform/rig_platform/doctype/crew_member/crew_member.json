@@ -1,0 +1,84 @@
+{
+ "doctype": "DocType",
+ "name": "Crew Member",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "track_changes": 1,
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "field_order": [
+  "person_name",
+  "position",
+  "rig",
+  "status"
+ ],
+ "fields": [
+  {
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "label": "Person name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "position",
+   "fieldtype": "Data",
+   "label": "Position",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rig",
+   "fieldtype": "Link",
+   "label": "Rig",
+   "options": "Rig",
+   "description": "The rig this person is assigned to. Empty when they are off rig."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "On board\nOff rig",
+   "default": "Off rig",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Owner's sketch (2026-12-03): crew splits into on board and off rig."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

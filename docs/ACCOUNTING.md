@@ -13,11 +13,11 @@ Labels: MEASURED = an Actions run page for the same SHA showed it (relayed by ma
 - UNMEASURED until a run says otherwise: v29 offline photos, v30 (quality, change log, photos on list and print, backup test), v31 (asset link, WITSML curve map), v32 fix.
 - Plan v3.12 itself is not in our files (OPEN). The review file is a review, not the plan.
 
-## DocTypes (18)
-Automation Report, Code Class, Controlled Document, Copilot Proposal, Crew Certificate, Daily Report (+ Activity, Crew child tables), HSE Incident, IADC Code, Maintenance Rule, Rate Tier, Repair Log, Rig, Rig Hours Entry, Rig Status Change, Spare Part, WITSML Curve Map. Roles: three internal roles plus Rig Client (no desk access, read-only, client-visible documents only). The real role list is OPEN.
+## DocTypes (19)
+Automation Report, Code Class, Controlled Document, Copilot Proposal, Crew Certificate, Crew Member, Daily Report (+ Activity, Crew child tables), HSE Incident, IADC Code, Maintenance Rule, Rate Tier, Repair Log, Rig, Rig Hours Entry, Rig Status Change, Spare Part, WITSML Curve Map. Roles: three internal roles plus Rig Client (no desk access, read-only, client-visible documents only). The real role list is OPEN.
 
-## Pages (17, index 0 to 16)
-flow, overview, fleet, reports, proposals, schedule, decisions, tablet, billing, automation, kpi, operations, health, import, documents, work, audit.
+## Pages (18, index 0 to 17)
+flow, overview, fleet, reports, proposals, schedule, decisions, tablet, billing, automation, kpi, operations, health, import, documents, work, audit, rigs.
 
 ## Items
 | Item | Status | Open |
@@ -37,6 +37,7 @@ flow, overview, fleet, reports, proposals, schedule, decisions, tablet, billing,
 | WITSML curve map | UNMEASURED (v31); demo mapping and sample are SYNTHETIC | Real curve names need an owner sample |
 | BI tools hosting | NOT MEASURED, docs/BI_DEPLOY.md only | Which tool (OPEN) |
 | IADC DDR XML XSD check | NOT built | The XSD is behind a download form; owner or main must fetch it |
+| Rigs tree dashboard (owner's sketch 2026-12-03) | UNMEASURED (v43) | Rig type option list is a default set (OPEN); read-only page, desk edits |
 
 ## Known cosmetic items
 Sixth KPI card wraps; long Gantt labels clip; plan text stays in English (from the review, flagged).

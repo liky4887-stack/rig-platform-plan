@@ -46,3 +46,6 @@ v31 (this package):
 - BI hosting: docs/BI_DEPLOY.md, read-only notes, NOT MEASURED.
 
 v41: restore step in CI (C7, drill.txt), photo rejection messages on the tablet, KPI card and Gantt label CSS (UNMEASURED until screenshots), invoice draft test checks income account, cost center and price list. Item 6 (photos as images in print) is NOT built: it needs an owner decision on private file exposure.
+
+## E. Standalone rigs dashboard (owner's sketch, dated 2026-12-03, received 2026-12-09)
+BUILT v43, UNMEASURED on the real site. The sketch: Rigs root; equipment (Books, Parts, PMs); crew (on board, off rig); then Location, Status, Type, MR History; note "Easy Backend". Mapping decided with main: one new page in this repo (not a new system; Frappe stays the easy backend), Books = Controlled Document, Parts = Spare Part, PMs = Maintenance Rule, MR History = Repair Log, crew split = new Crew Member DocType (status On board / Off rig), Location and Rig type = new fields on Rig. The Rig type option list (Land, Jack-up, Drillship, Other) is a default set, OPEN until the owner gives his fleet's types. NOT built: editing from the tree page (read-only; the desk edits), rig photos on the tree.
