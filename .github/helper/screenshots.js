@@ -55,7 +55,7 @@ const document_has = (txt) => /لا توقّع تقريرًا/.test(txt) && /ت�
         const leaves = [
           ["books", /DEMO procedure/], ["parts", /Demo filter|DEMO-FILTER/], ["pms", /DEMO-PUMP/],
           ["onboard", /DEMO Person One/], ["offrig", /DEMO Person Three/], ["location", /Demo field 1/],
-          ["status", /\u0642\u064A\u062F \u0627\u0644\u062A\u0634\u063A\u064A\u0644/], ["type", /Land/], ["mr", /DEMO-PUMP/],
+          ["status", /\u0642\u064A\u062F \u0627\u0644\u062A\u0634\u063A\u064A\u0644/], ["type", /\u0628\u0631\u064A/], ["mr", /DEMO-PUMP/],
         ];
         for (let li = 0; li < leaves.length; li++) {
           const clicked = await page.evaluate((i) => { const b = document.querySelectorAll(".rt-tree .rt-leaf")[i]; if (!b) return false; b.click(); return true; }, li);
