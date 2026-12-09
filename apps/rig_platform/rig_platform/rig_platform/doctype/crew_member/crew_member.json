@@ -32,7 +32,7 @@
    "fieldtype": "Link",
    "label": "Rig",
    "options": "Rig",
-   "description": "The rig this person is assigned to. Empty when they are off rig."
+   "description": "The rig this person is assigned to (their home rig, always set). The on board / off rig split comes from the Status field, not from this link (main's decision, 2026-12-09)."
   },
   {
    "fieldname": "status",
@@ -42,7 +42,7 @@
    "default": "Off rig",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "Owner's sketch (2026-12-03): crew splits into on board and off rig."
+   "description": "Owner's sketch (2026-12-03): crew splits into on board and off rig. Off rig means not currently on the rig; the person still belongs to their home rig in the tree."
   }
  ],
  "permissions": [

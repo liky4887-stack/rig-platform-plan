@@ -76,7 +76,7 @@ def seed_ci_demo():
         if not frappe.db.exists("WITSML Curve Map", field):
             frappe.get_doc({"doctype": "WITSML Curve Map", "platform_field": field, "mnemonic": mn}).insert(ignore_permissions=True)
     # rigs tree demo (owner's sketch 2026-12-03): crew split on board / off rig and one repair in the MR history. Fake people, CI only.
-    for person, pos, rig, st2 in (("DEMO Person One", "Driller", "DEMO-1", "On board"), ("DEMO Person Two", "Roustabout", "DEMO-1", "On board"), ("DEMO Person Three", "Mechanic", None, "Off rig")):
+    for person, pos, rig, st2 in (("DEMO Person One", "Driller", "DEMO-1", "On board"), ("DEMO Person Two", "Roustabout", "DEMO-1", "On board"), ("DEMO Person Three", "Mechanic", "DEMO-1", "Off rig")):
         if not frappe.db.exists("Crew Member", {"person_name": person}):
             frappe.get_doc({"doctype": "Crew Member", "person_name": person, "position": pos, "rig": rig, "status": st2}).insert(ignore_permissions=True)
     if not frappe.db.exists("Repair Log", {"rig": "DEMO-1"}):
