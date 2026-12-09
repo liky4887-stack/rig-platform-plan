@@ -9,6 +9,8 @@
  "field_order": [
   "rig_name",
   "current_status",
+  "rig_type",
+  "location",
   "is_pilot_rig"
  ],
  "fields": [
@@ -28,6 +30,21 @@
    "reqd": 1,
    "in_list_view": 1,
    "description": "Review L42: every rig is always in one of three states."
+  },
+  {
+   "fieldname": "rig_type",
+   "fieldtype": "Select",
+   "label": "Rig type",
+   "options": "Land\nJack-up\nDrillship\nOther",
+   "in_list_view": 1,
+   "description": "Owner's sketch (2026-12-03): the rigs tree shows the type. The option list is a default set (open until the owner gives his fleet's types)."
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "in_list_view": 1,
+   "description": "Owner's sketch (2026-12-03): the rigs tree shows the location. Free text for now."
   },
   {
    "fieldname": "is_pilot_rig",

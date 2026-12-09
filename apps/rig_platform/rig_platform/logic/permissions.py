@@ -31,6 +31,7 @@ MATRIX = {
     "IADC Code": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
     "WITSML Curve Map": {COMPANY_MAN: (R,), APPROVER: (R,), VIEWER: (R,)},
     "Controlled Document": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},
+    "Crew Member": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},  # owner's sketch 2026-12-03: crew on board / off rig
 }
 
 ADMIN_RIGHTS = {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "report": 1, "print": 1, "email": 1, "share": 1}

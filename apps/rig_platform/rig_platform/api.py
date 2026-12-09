@@ -29,6 +29,21 @@ def overview() -> dict:
 
 
 @frappe.whitelist()
+def rigs_tree() -> dict:
+    """Standalone rigs dashboard from the owner's sketch (2026-12-03, received 2026-12-09): per rig, equipment
+    (books = controlled documents, parts, PMs = maintenance rules), crew split on board / off rig, location,
+    status, type and the maintenance/repair history. Read-only; the page groups the rows (public/js/model.js rigsTree)."""
+    _login_required()
+    rigs = frappe.get_list("Rig", fields=["name", "rig_name", "current_status", "rig_type", "location", "is_pilot_rig"], limit_page_length=500, order_by="rig_name asc")
+    books = frappe.get_list("Controlled Document", fields=["name", "title", "doc_kind", "revision", "rig"], limit_page_length=0)
+    parts = frappe.get_list("Spare Part", fields=["name", "part_code", "part_name", "rig", "on_hand", "reorder_level"], limit_page_length=0)
+    pms = frappe.get_list("Maintenance Rule", fields=["name", "rig", "equipment", "interval_hours", "last_service_date"], limit_page_length=0)
+    crew = frappe.get_list("Crew Member", fields=["name", "person_name", "position", "rig", "status"], limit_page_length=0, order_by="person_name asc")
+    repairs = frappe.get_list("Repair Log", fields=["name", "rig", "equipment", "repair_date", "downtime_hours", "repair_cost", "part_code"], limit_page_length=0, order_by="repair_date desc")
+    return {"rigs": rigs, "books": books, "parts": parts, "pms": pms, "crew": crew, "repairs": repairs}
+
+
+@frappe.whitelist()
 def receive_report(client_id: str, rig: str, report_date: str, tour: str, fields: str = "{}") -> dict:
     """Idempotent intake for a report made on a tablet (offline rules: logic/offline.py).
     stored: new draft report. duplicate: this client id was received before. conflict: another report already holds the same rig, date and tour.
