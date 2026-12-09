@@ -68,7 +68,7 @@ jobs:
           pilot frappe --site shot_site execute rig_platform.setup.demo.seed_ci_demo
           echo '127.0.0.1 shot_site' | sudo tee -a /etc/hosts
           curl --fail --silent --show-error --retry 40 --retry-connrefused --retry-delay 2 -H 'Host: shot_site' http://127.0.0.1:8000/api/method/ping
-          for f in js/i18n.js js/model.js js/app.js css/rig.css data/schedule.json; do
+          for f in js/i18n.js js/model.js js/app.js css/rig.css data/schedule.json fonts/readex-pro-arabic-400-normal.woff2 fonts/readex-pro-latin-600-normal.woff2; do
             echo "asset $f -> $(curl -s -o /dev/null -w '%{http_code}' -H 'Host: shot_site' http://127.0.0.1:8000/assets/rig_platform/$f)"
           done
           cd "$GITHUB_WORKSPACE"
