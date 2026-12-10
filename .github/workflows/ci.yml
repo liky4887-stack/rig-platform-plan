@@ -1,0 +1,19 @@
+name: ci
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: bash build.sh
+      - name: Check the built page
+        run: |
+          test -f dist/index.html
+          test -f dist/style.css
+          grep -q 'href="style.css"' dist/index.html
+          grep -q 'dir="auto"' dist/index.html
+          grep -q 'Consolidated review: 12-rig platform plan' dist/index.html
+          ! grep -q '^|' dist/index.html

@@ -1,11 +1,3 @@
 [build]
   publish = "dist"
-  command = '''
-mkdir -p dist && {
-  printf '%s\n' '<!doctype html>' '<html lang="en">' '<head>' \
-    '<meta charset="utf-8">' '<meta name="viewport" content="width=device-width, initial-scale=1">' \
-    '<title>12-rig platform plan review</title>' '</head>' '<body><main>' &&
-  npx --yes markdown-it@15.0.3 docs/12-rig-plan-review.md &&
-  printf '%s\n' '</main></body></html>'
-} > dist/index.html
-'''
+  command = "bash build.sh"
