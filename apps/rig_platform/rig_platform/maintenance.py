@@ -11,8 +11,7 @@ import erpnext
 import frappe
 from erpnext.stock.stock_ledger import is_negative_stock_allowed
 from frappe import _
-from frappe.model.meta import get_field_precision
-from frappe.utils import getdate, now_datetime
+from frappe.utils import flt, getdate, now_datetime
 
 from rig_platform.logic.permissions import ADMIN, APPROVER, COMPANY_MAN, VIEWER
 from rig_platform.maintenance_record import WORKFLOW_WRITE
@@ -32,8 +31,8 @@ def _authorized(*allowed):
     return user
 
 
-def _rig(name):
-    doc = frappe.get_doc("Rig", name)
+def _rig(name, *, locked=False):
+    doc = frappe.get_doc("Rig", name, for_update=locked)
     doc.check_permission("read")
     return doc
 
@@ -76,10 +75,10 @@ def _item(name):
     return item
 
 
-def _evidence(rig_name, maintenance_rule, daily_report, activity_ref, company):
-    rule = frappe.get_doc("Maintenance Rule", maintenance_rule)
+def _evidence(rig_name, maintenance_rule, daily_report, activity_ref, company, *, locked=False):
+    rule = frappe.get_doc("Maintenance Rule", maintenance_rule, for_update=locked)
     rule.check_permission("read")
-    report = frappe.get_doc("Daily Report", daily_report)
+    report = frappe.get_doc("Daily Report", daily_report, for_update=locked)
     report.check_permission("read")
     if rule.rig != rig_name or report.rig != rig_name or report.docstatus != 1 or getdate(report.report_date) > getdate():
         frappe.throw(_("Select a maintenance rule and a signed, non-future daily report for this rig."))
@@ -152,7 +151,7 @@ def request_parts(rig: str, maintenance_rule: str, daily_report: str, activity_r
         key = "MWO-" + sha256((actor + ":" + UUID(request_id).hex).encode()).hexdigest()[:24]
     except (ValueError, AttributeError):
         frappe.throw(_("Invalid maintenance request key. Reload the form and try again."))
-    _rig(rig)
+    rig_doc = _rig(rig)
     whole = _whole_quantity(quantity)
     work = _required_text(work_summary, _("Work performed"))
     if frappe.db.exists(ORDER, key):
@@ -162,7 +161,7 @@ def request_parts(rig: str, maintenance_rule: str, daily_report: str, activity_r
                 rig, maintenance_rule, daily_report, activity_ref, item, whole, work):
             frappe.throw(_("That request key is already in use for a different work order."))
         return _record(existing)
-    config = _config(_rig(rig))
+    config = _config(rig_doc)
     currency = _masters(config)
     asset = _evidence(rig, maintenance_rule, daily_report, activity_ref, config["company"])
     sku = _item(item)
@@ -219,9 +218,10 @@ def _ledger(order, voucher, direction):
             frappe.throw(_("The finance posting does not match the rig's company and cost center."))
         totals[entry.account] = totals.get(entry.account, Decimal(0)) + _number(entry.debit) - _number(entry.credit)
     # GL is currency-rounded; reconciliation needs to use the ERPNext company currency precision, not a hardcoded cent.
-    precision = get_field_precision(frappe.get_meta("GL Entry").get_field("debit"), currency=order.currency)
-    if (direction * value <= 0 or len(totals) != 2 or sum(totals.values()) != 0 or
-            not totals.get(order.expense_account) or abs(totals[order.expense_account] + value) > Decimal(10) ** -precision):
+    precision = frappe.get_precision("GL Entry", "debit_in_account_currency")
+    expected_expense = _number(flt(-value, precision))
+    if (direction * value <= 0 or not expected_expense or len(totals) != 2 or sum(totals.values()) != 0 or
+            totals.get(order.expense_account) != expected_expense):
         frappe.throw(_("The stock value and balanced financial posting did not reconcile. Nothing was posted."))
     return value, totals
 
@@ -232,10 +232,10 @@ def approve_parts(name: str):
     order = _locked_order(name)
     if order.docstatus == 1:
         return _record(order)  # Repeat clicks never post twice.
-    config = _config(_rig(order.rig))
+    config = _config(_rig(order.rig, locked=True))
     if any(order.get(key) != value for key, value in config.items()) or _masters(config) != order.currency:
         frappe.throw(_("The rig's posting setup changed. Create a new maintenance order under the current setup."))
-    if (_evidence(order.rig, order.maintenance_rule, order.daily_report, order.activity_ref, order.company) != order.asset or
+    if (_evidence(order.rig, order.maintenance_rule, order.daily_report, order.activity_ref, order.company, locked=True) != order.asset or
             _item(order.item).stock_uom != order.stock_uom):
         frappe.throw(_("The asset or stock unit changed. Create a new maintenance order before posting."))
     order.stock_entry = _stock_entry(order)
