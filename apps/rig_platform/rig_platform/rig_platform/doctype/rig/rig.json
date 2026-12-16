@@ -11,7 +11,11 @@
   "current_status",
   "rig_type",
   "location",
-  "is_pilot_rig"
+  "is_pilot_rig",
+  "maintenance_company",
+  "maintenance_warehouse",
+  "maintenance_expense_account",
+  "maintenance_cost_center"
  ],
  "fields": [
   {
@@ -51,6 +55,32 @@
    "fieldtype": "Check",
    "label": "Pilot rig",
    "description": "Review L79: R1 pilots on one rig. Which rig is decision D7 (open)."
+  },
+  {
+   "fieldname": "maintenance_company",
+   "fieldtype": "Link",
+   "label": "Maintenance company",
+   "options": "Company",
+   "description": "ERPNext company used for maintenance part postings."
+  },
+  {
+   "fieldname": "maintenance_warehouse",
+   "fieldtype": "Link",
+   "label": "Maintenance warehouse",
+   "options": "Warehouse",
+   "description": "Leaf warehouse used for this rig’s maintenance stock."
+  },
+  {
+   "fieldname": "maintenance_expense_account",
+   "fieldtype": "Link",
+   "label": "Maintenance expense account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "maintenance_cost_center",
+   "fieldtype": "Link",
+   "label": "Maintenance cost center",
+   "options": "Cost Center"
   }
  ],
  "permissions": [

@@ -1,0 +1,21 @@
+# Rig maintenance parts issue and return
+
+This is one complete controlled posting cycle. It does not change ERPNext core, migrate existing records or post to a live company.
+
+## Operating steps
+
+1. In the existing Rig record, a System Manager sets the maintenance Company, leaf Warehouse, leaf Expense Account and leaf Cost Center. The company needs perpetual inventory and its ERPNext inventory account settings. Disable negative stock for the supported items. In a maintenance rule, link the rig's submitted ERPNext Asset. Stock must already be received in the configured warehouse.
+2. Under **Rigs tree → [rig] → Maintenance orders**, a Rig Company Man records parts used during completed work. They select the maintenance rule, the signed Daily Report and the activity row, enter an existing ERPNext stock Item code, quantity in the stock unit and a short description. This stores a pending Rig Maintenance Order with no inventory or finance movement.
+3. Another user with **Rig Approver** checks the asset, work, location, part, quantity and cost center, then approves the issue. A successful POST creates a submitted native Material Issue, its Stock Ledger Entry and a balanced finance posting: debit maintenance expense to the configured cost center, credit inventory. The native voucher reference and cost at posting appear on the order. Retrying the same approval does not post again.
+4. To correct a wrongly posted issue, first confirm the parts were physically returned. A Rig Approver enters a reason and confirms the return. The app posts a separate native Material Receipt and a separate Rig Maintenance Reversal which references the original order. It accepts a return only if the new stock and GL effects exactly offset the original's current effects. The original remains submitted and unchanged. Warehouse or account changes, rounding conflicts and valuation drift that prevent an exact return require Finance review, not an edit to a ledger.
+
+## Design and limits
+
+- Clean core: custom app owns work evidence, approval, linkages and correction. ERPNext owns the one Item master, Warehouse, Stock Ledger and GL. A Rig, Asset, Daily Report and exact activity row identify the work; Frappe User records identify requesters and approvers. There is no new generic Party table or separate inventory master. Procurement can use ERPNext Supplier and Contact when a supplier plays a role.
+- The workflow is explicit, not scheduled or automated. The requester cannot approve or reverse their own order. Existing Viewer rights remain read-only. All writes validate the session role, rig linkage and source records. The work order and any reversal are write-protected from Desk and generic API changes. The generated Stock Entry is also guarded against app-level edits/cancellation/delete. This is not a claim that infrastructure administrators cannot change the database or that ERPNext cannot recalculate valuation outside the workflow.
+- This is a parts-expense MVP: one stock item per request, whole quantities, non-serialized and non-batch items only, no negative stock. No labor charging, asset capitalization, automatic purchase, warehouse transfers, or project/well allocation beyond the configured cost center; implementation must not guess real accounts, stock quantities or rig assignments. ERPNext's native accounting dimensions, periods and restrictions still apply.
+- Subsequent cycle: authorized Material Request → Purchase Order → Purchase Receipt (accepted stock) → supplier invoice/three-way match → consumption through this work order. Use the same Item, Warehouse, Company and Cost Center; use one native Supplier record instead of re-entering supplier identity. Add requisition-to-receipt evidence and separate procurement/receiving/finance duties.
+
+## Verification
+
+The CI app suite must exercise the MariaDB/Frappe/ERPNext fixture, including draft/no posting, independent approval, valued stock and balanced GL, reversal without mutation, idempotent retries, insufficient stock, authorization, incorrect activity, and transaction rollback. The headless browser drives the same screens and actual endpoints and captures Arabic RTL and English LTR examples. Demo actors, data and postings are disposable CI fixtures only.

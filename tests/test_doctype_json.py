@@ -7,7 +7,7 @@ from rig_platform.logic import daily_report as dr
 from rig_platform.logic import status as st
 
 ROOT = Path(__file__).resolve().parent.parent / "apps" / "rig_platform" / "rig_platform" / "rig_platform" / "doctype"
-FIELDTYPES = {"Data", "Select", "Check", "Link", "Float", "Int", "Date", "Datetime", "Text", "Small Text", "JSON", "Table", "Section Break", "Attach"}
+FIELDTYPES = {"Data", "Select", "Check", "Link", "Float", "Int", "Date", "Datetime", "Text", "Small Text", "JSON", "Table", "Section Break", "Attach", "Currency"}
 
 
 def load():
@@ -20,8 +20,8 @@ class DocTypeJson(unittest.TestCase):
         cls.dts = load()
         cls.names = {d["name"] for d in cls.dts.values()}
 
-    def test_nineteen_doctypes(self):
-        self.assertEqual(len(self.dts), 19)
+    def test_twenty_one_doctypes(self):
+        self.assertEqual(len(self.dts), 21)
 
     def test_field_order_matches_fields(self):
         for d in self.dts.values():
@@ -33,7 +33,7 @@ class DocTypeJson(unittest.TestCase):
             for f in d["fields"]:
                 self.assertIn(f["fieldtype"], FIELDTYPES, f"{d['name']}.{f['fieldname']}")
                 if f["fieldtype"] in ("Link", "Table"):
-                    self.assertTrue(f["options"] in self.names or f["options"] in ("User", "Item", "Asset"), f"{d['name']}.{f['fieldname']} -> {f['options']}")
+                    self.assertTrue(f["options"] in self.names or f["options"] in ("User", "Item", "Asset", "Company", "Warehouse", "Account", "Cost Center", "UOM", "Stock Entry", "Currency"), f"{d['name']}.{f['fieldname']} -> {f['options']}")
 
     def test_files_sit_in_matching_folders_with_controllers(self):
         for p in ROOT.glob("*/*.json"):

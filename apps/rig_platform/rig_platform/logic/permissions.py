@@ -34,10 +34,17 @@ MATRIX = {
     "Crew Member": {COMPANY_MAN: (R, W, C), APPROVER: (R,), VIEWER: (R,)},  # owner's sketch 2026-12-03: crew on board / off rig
 }
 
+# These records are viewable in Desk, but only the guarded maintenance service can write them.
+SERVICE_ONLY = ("Rig Maintenance Order", "Rig Maintenance Reversal")
+for doctype in SERVICE_ONLY:
+    MATRIX[doctype] = {role: (R,) for role in ROLES}
+
 ADMIN_RIGHTS = {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "report": 1, "print": 1, "email": 1, "share": 1}
 
 
 def permission_rows(doctype: str, submittable: bool = False) -> list:
+    if doctype in SERVICE_ONLY:
+        return [{"role": role, "read": 1, "report": 1, "export": 0} for role in (ADMIN, *ROLES)]
     rows = [{"role": ADMIN, **ADMIN_RIGHTS, **({"submit": 1, "cancel": 1, "amend": 1} if submittable else {})}]
     for role in ROLES:
         rights = MATRIX[doctype][role]

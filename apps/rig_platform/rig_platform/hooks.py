@@ -18,3 +18,11 @@ scheduler_events = {
 rig_platform_rollup_observers = []
 permission_query_conditions = {"Controlled Document": "rig_platform.permissions.documents_conditions"}
 has_permission = {"Controlled Document": "rig_platform.permissions.documents_has_permission"}
+
+# Only affects Stock Entries created by the maintenance workflow; ordinary ERPNext vouchers keep their native behavior.
+doc_events = {
+    "Stock Entry": {
+        event: "rig_platform.maintenance_record.protect_stock_entry"
+        for event in ("before_update_after_submit", "before_cancel", "on_trash", "before_rename")
+    }
+}

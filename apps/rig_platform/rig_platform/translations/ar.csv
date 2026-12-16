@@ -159,3 +159,52 @@ Rig type,نوع الحفار
 Land,بري
 Jack-up,ذاتي الرفع
 Drillship,سفينة حفر
+Approved at,تاريخ الاعتماد
+Approved by,المعتمِد
+Company,الشركة
+Company currency,عملة الشركة
+Cost at posting,التكلفة عند الترحيل
+Cost center,مركز التكلفة
+Cost reversed,التكلفة المعكوسة
+Maintenance company,شركة الصيانة
+Maintenance cost center,مركز تكلفة الصيانة
+Maintenance expense account,حساب مصروف الصيانة
+Maintenance order,أمر الصيانة
+Maintenance rule,خطة الصيانة
+Maintenance warehouse,مستودع الصيانة
+Part item,صنف قطعة الغيار
+Quantity,الكمية
+Request key,معرّف الطلب
+Reversal reason,سبب عكس القيد
+Rig Maintenance Order,أمر صيانة الحفارة
+Rig Maintenance Reversal,عكس صرف صيانة الحفارة
+Signed daily report,التقرير اليومي الموقّع
+Signed report activity,نشاط التقرير الموقّع
+Stock issue,مستند صرف المخزون
+Stock return,مستند إرجاع المخزون
+Stock unit,وحدة المخزون
+Warehouse,المستودع
+Work performed,العمل المنفّذ
+Use the rig maintenance workflow. Posted records can only be corrected by a reversal.,استخدم مسار صيانة الحفارة. تصحيح السجلات المرحّلة يتم بقيد عكسي فقط.
+You do not have access to this maintenance action.,ليس لديك صلاحية لهذه العملية.
+"Configure the rig's maintenance company, warehouse, expense account and cost center first.",اضبط شركة الصيانة والمستودع وحساب المصروف ومركز التكلفة للحفارة أولاً.
+"The maintenance warehouse, expense account and cost center must be active leaf records in the rig's company.",يجب أن يكون المستودع وحساب المصروف ومركز التكلفة سجلات نهائية نشطة ضمن شركة الحفارة.
+Perpetual inventory must be enabled for the maintenance company.,فعّل نظام الجرد المستمر لشركة الصيانة أولاً.
+Quantity must be a positive whole number in the stock unit.,أدخل كمية صحيحة موجبة بوحدة المخزون.
+"Use an active stock item without serial or batch tracking, with negative stock disabled.",اختر صنف مخزون نشطاً بلا تتبع تسلسلي أو دُفعات، ولا يسمح بالمخزون السالب.
+"Select a maintenance rule and a signed, non-future daily report for this rig.",اختر خطة صيانة وتقريراً يومياً موقّعاً لهذه الحفارة بتاريخ غير مستقبلي.
+Select an activity from the signed daily report.,اختر نشاطاً من التقرير اليومي الموقّع.
+Link this maintenance rule to an ERPNext asset first.,اربط خطة الصيانة بأصل في ERPNext أولاً.
+"Select a maintenance rule linked to a submitted, serviceable asset in the rig's company.",اختر خطة صيانة مرتبطة بأصل معتمد وقابل للصيانة في شركة الحفارة.
+{0} is required (1 to 1000 characters).,حقل {0} مطلوب (من 1 إلى 1000 حرف).
+Invalid maintenance request key. Reload the form and try again.,معرّف طلب الصيانة غير صالح. أعد تحميل النموذج وحاول مرة أخرى.
+That request key is already in use for a different work order.,معرّف الطلب مستخدم لأمر صيانة آخر.
+A different rig approver must act on this maintenance order.,يجب أن يتولى أمر الصيانة معتمِد غير مقدّم الطلب.
+The stock ledger did not show the requested movement. Nothing was posted.,حركة المخزون لا تطابق الطلب. لم يُرحّل شيء.
+The finance posting does not match the rig's company and cost center.,القيد المالي لا يطابق شركة الحفارة ومركز التكلفة.
+The stock value and balanced financial posting did not reconcile. Nothing was posted.,قيمة المخزون لا تطابق القيد المالي المتوازن. لم يُرحّل شيء.
+The rig's posting setup changed. Create a new maintenance order under the current setup.,تغيّر إعداد الترحيل للحفارة. أنشئ أمر صيانة جديداً بالإعداد الحالي.
+The asset or stock unit changed. Create a new maintenance order before posting.,تغيّر الأصل أو وحدة المخزون. أنشئ أمر صيانة جديداً قبل الترحيل.
+Only a posted maintenance order can be reversed.,يمكن عكس أمر الصيانة بعد ترحيله فقط.
+The original company currency or stock unit has changed. Ask Finance to reconcile this voucher.,تغيّرت عملة الشركة الأصلية أو وحدة المخزون. اطلب من المالية مطابقة المستند.
+The return does not exactly offset the original stock and finance posting. Nothing was reversed.,الإرجاع لا يطابق حركة المخزون والقيد المالي الأصليين. لم يُعكس شيء.
