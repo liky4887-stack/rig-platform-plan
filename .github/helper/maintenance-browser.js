@@ -69,6 +69,12 @@ async function result(page) {
     await openMaintenance(page);
     await page.waitForSelector(".mw-approve");
     await page.screenshot({ fullPage: true, path: OUT + "/maintenance-approval-ar.png" });
+    // Even a valid browser session may not use the non-interactive Authorization header on approval.
+    assert.equal(await page.evaluate(async (name) => (await fetch("/api/method/rig_platform.maintenance.approve_parts", {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Frappe-CSRF-Token": window.rig_csrf, Authorization: "Bearer ignored-by-test" },
+      body: JSON.stringify({ name }),
+    })).status, pending.name), 403);
+    assert.equal((await result(page)).docstatus, 0);
     await page.click(".mw-approve");
     await page.waitForSelector(".mw-reverse");
     const approved = await result(page);

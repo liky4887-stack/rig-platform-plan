@@ -31,6 +31,21 @@ def _authorized(*allowed):
     return user
 
 
+def _approval_actor():
+    user = _authorized(APPROVER)
+    # POST from the signed-in rig UI only. No API-key, OAuth, background or shell approval route.
+    request = getattr(frappe.local, "request", None)
+    if request is None and frappe.in_test:
+        return user  # direct domain calls in the real-site integration tests
+    sid = frappe.session.sid
+    csrf = frappe.session.data.csrf_token
+    if (request is None or request.method != "POST" or not sid or sid == "Guest" or
+            request.cookies.get("sid") != sid or not csrf or request.headers.get("X-Frappe-CSRF-Token") != csrf or
+            request.headers.get("Authorization")):
+        frappe.throw(_("Approve or reverse using your signed-in rig platform session."), frappe.PermissionError)
+    return user
+
+
 def _rig(name, *, locked=False):
     doc = frappe.get_doc("Rig", name, for_update=locked)
     doc.check_permission("read")
@@ -98,12 +113,12 @@ def _required_text(text, label):
     return text.strip()
 
 
-def _record(doc):
+def _record(doc, *, locked=False):
     result = {key: doc.get(key) for key in ORDER_FIELDS}
     if doc.docstatus == 1:
         result["reversal"] = frappe.db.get_value(
             REVERSAL, {"maintenance_order": doc.name, "docstatus": 1},
-            ["name", "owner", "creation", "reason", "stock_entry", "reversed_cost"], as_dict=True,
+            ["name", "owner", "creation", "reason", "stock_entry", "reversed_cost"], as_dict=True, for_update=locked,
         )
     return result
 
@@ -228,10 +243,10 @@ def _ledger(order, voucher, direction):
 
 @frappe.whitelist(methods=["POST"])
 def approve_parts(name: str):
-    actor = _authorized(APPROVER)
+    actor = _approval_actor()
     order = _locked_order(name)
     if order.docstatus == 1:
-        return _record(order)  # Repeat clicks never post twice.
+        return _record(order, locked=True)  # Repeat clicks never post twice.
     config = _config(_rig(order.rig, locked=True))
     if any(order.get(key) != value for key, value in config.items()) or _masters(config) != order.currency:
         frappe.throw(_("The rig's posting setup changed. Create a new maintenance order under the current setup."))
@@ -251,12 +266,12 @@ def approve_parts(name: str):
 
 @frappe.whitelist(methods=["POST"])
 def reverse_parts(name: str, reason: str):
-    _authorized(APPROVER)
+    _approval_actor()
     order = _locked_order(name)
     if order.docstatus != 1:
         frappe.throw(_("Only a posted maintenance order can be reversed."))
     if frappe.db.get_value(REVERSAL, {"maintenance_order": order.name}, "name", for_update=True):
-        return _record(order)
+        return _record(order, locked=True)
     reason = _required_text(reason, _("Reversal reason"))
     if (_masters({key: order.get(key) for key in CONFIG}) != order.currency or
             _item(order.item).stock_uom != order.stock_uom):

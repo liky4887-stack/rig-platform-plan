@@ -37,7 +37,7 @@ def seed_maintenance(rig="DEMO-1", suffix="MVP"):
     year = today[:4]
     if not frappe.db.exists("Fiscal Year", {"year_start_date": ["<=", today], "year_end_date": [">=", today]}):
         _ensure("Fiscal Year", year, year=year, year_start_date=f"{year}-01-01", year_end_date=f"{year}-12-31")
-    _ensure("Warehouse Type", "Transit", warehouse_type="Transit")
+    _ensure("Warehouse Type", "Transit", name="Transit")
     company_label = "Rig Maintenance Test Company"
     company = _ensure("Company", company_label, company_name=company_label, abbr="RMC",
                       default_currency=frappe.db.get_default("currency") or "USD", country="United States",
@@ -65,7 +65,7 @@ def seed_maintenance(rig="DEMO-1", suffix="MVP"):
     if asset.docstatus == 0:
         asset.submit()
     rule = _ensure("Maintenance Rule", {"rig": rig, "equipment": equipment}, rig=rig, equipment=equipment,
-                   asset=asset.name, interval_hours=100)
+                   asset=asset.name, interval_hours=100, last_service_date=today)
     report = _ensure("Daily Report", {"rig": rig, "report_date": today, "tour": "Tour 1"},
                      rig=rig, report_date=today, tour="Tour 1", tour_start=f"{today} 00:00:00", tour_end=f"{today} 12:00:00",
                      hours_contractor_dp=2, signed_by=DEMO_REQUESTER, app_build="maintenance-ci",
