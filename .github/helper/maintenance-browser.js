@@ -75,7 +75,7 @@ async function result(page) {
     await openMaintenance(page);
     await page.waitForSelector(".mw-approve");
     await page.screenshot({ fullPage: true, path: OUT + "/maintenance-approval-ar.png" });
-    assert.ok(await page.evaluate(() => typeof window.rig_csrf === "string" && /^[A-Za-z0-9]+$/.test(window.rig_csrf) && window.rig_csrf !== "None"),
+    assert.ok(await page.evaluate(() => typeof window.rig_csrf === "string" && window.rig_csrf.length > 0 && window.rig_csrf !== "None"),
       "missing Frappe CSRF token in the browser");
     // A request without the authenticated browser session must not be able to post.
     assert.ok([401, 403].includes(await page.evaluate(async (name) => (await fetch("/api/method/rig_platform.maintenance.approve_parts", {

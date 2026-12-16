@@ -133,6 +133,10 @@ def rig_orders(rig: str):
     roles = frappe.get_roles(user)
     can_request = COMPANY_MAN in roles or ADMIN in roles
     can_post = APPROVER in roles  # System Manager alone is not operational approval authority.
+    # Get the token from the same authenticated session as the orders, rather than relying on
+    # a custom HTML template context. The Frappe login manager excludes token-only callers.
+    login = getattr(frappe.local, "login_manager", None)
+    csrf_token = frappe.sessions.get_csrf_token() if getattr(login, "user", None) == user else None
     rows = frappe.get_list(ORDER, filters={"rig": rig}, fields=list(ORDER_FIELDS), order_by="creation desc", limit_page_length=50)
     orders = [row | {"reversal": None} for row in rows]
     names = [row["name"] for row in orders if row["docstatus"] == 1]
@@ -159,7 +163,7 @@ def rig_orders(rig: str):
             for report in reports:
                 report["activities"] = by_report.get(str(report.name), [])
     return {"user": user, "can_request": can_request, "can_post": can_post, "configured": ready,
-            "warehouse": config["warehouse"], "rules": rules, "reports": reports, "orders": orders}
+            "warehouse": config["warehouse"], "rules": rules, "reports": reports, "orders": orders, "csrf_token": csrf_token}
 
 
 @frappe.whitelist(methods=["POST"])
