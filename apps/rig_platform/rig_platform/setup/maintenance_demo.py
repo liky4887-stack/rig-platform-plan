@@ -38,6 +38,8 @@ def seed_maintenance(rig="DEMO-1", suffix="MVP"):
     if not frappe.db.exists("Fiscal Year", {"year_start_date": ["<=", today], "year_end_date": [">=", today]}):
         _ensure("Fiscal Year", year, year=year, year_start_date=f"{year}-01-01", year_end_date=f"{year}-12-31")
     _ensure("Warehouse Type", "Transit", name="Transit")
+    for purpose in ("Material Receipt", "Material Issue"):
+        _ensure("Stock Entry Type", purpose, name=purpose, purpose=purpose, is_standard=1)
     company_label = "Rig Maintenance Test Company"
     company = _ensure("Company", company_label, company_name=company_label, abbr="RMC",
                       default_currency=frappe.db.get_default("currency") or "USD", country="United States",

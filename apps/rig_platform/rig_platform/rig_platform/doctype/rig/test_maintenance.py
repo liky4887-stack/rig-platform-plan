@@ -44,10 +44,10 @@ class TestMaintenanceCycle(IntegrationTestCase):
 
     def _assert_posting(self, voucher, quantity, expense):
         filters = {"voucher_type": "Stock Entry", "voucher_no": voucher, "is_cancelled": 0}
-        rows = frappe.get_all("Stock Ledger Entry", filters, fields=["actual_qty", "stock_value_difference", "warehouse", "item_code"])
+        rows = frappe.get_all("Stock Ledger Entry", filters=filters, fields=["actual_qty", "stock_value_difference", "warehouse", "item_code"])
         self.assertEqual([(x.actual_qty, x.stock_value_difference, x.warehouse, x.item_code) for x in rows],
                          [(quantity, -expense, self.warehouse, self.fixture["item"])])
-        rows = frappe.get_all("GL Entry", filters, fields=["account", "debit", "credit", "cost_center"])
+        rows = frappe.get_all("GL Entry", filters=filters, fields=["account", "debit", "credit", "cost_center"])
         amounts = {x.account: x.debit - x.credit for x in rows}
         self.assertEqual(len(rows), 2)
         self.assertEqual(sum(amounts.values()), 0)
