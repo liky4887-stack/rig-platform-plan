@@ -45,7 +45,7 @@ def seed_maintenance(rig="DEMO-1", suffix="MVP"):
                       default_currency=frappe.db.get_default("currency") or "USD", country="United States",
                       create_chart_of_accounts_based_on="Standard Template", chart_of_accounts="Standard",
                       enable_perpetual_inventory=1)
-    warehouse = frappe.db.get_value("Warehouse", {"company": company.name, "is_group": 0}, "name")
+    warehouse = frappe.db.get_value("Warehouse", {"company": company.name, "warehouse_name": "Stores", "is_group": 0}, "name")
     asset_account = frappe.db.get_value("Account", {"company": company.name, "is_group": 0, "account_type": "Fixed Asset"}, "name")
     group = _ensure("Item Group", "All Item Groups", item_group_name="All Item Groups", is_group=1)
     parts = _ensure("Item Group", "Rig Maintenance Test Items", item_group_name="Rig Maintenance Test Items", is_group=0, parent_item_group=group.name)

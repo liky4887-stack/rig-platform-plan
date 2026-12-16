@@ -96,6 +96,12 @@ class TestMaintenanceCycle(IntegrationTestCase):
         with as_user("Guest"), self.assertRaises(frappe.PermissionError):
             m.rig_orders(self.fixture["rig"])
 
+    def test_order_options_include_the_child_of_the_signed_report(self):
+        with as_user(DEMO_REQUESTER):
+            result = m.rig_orders(self.fixture["rig"])
+        report = next(x for x in result["reports"] if str(x.name) == self.fixture["daily_report"])
+        self.assertEqual([row.name for row in report.activities], [self.fixture["activity_ref"]])
+
     def test_does_not_accept_wrong_report_activity_or_quantity(self):
         with as_user(DEMO_REQUESTER):
             for qty in ("0", "-1", "2.5", "NaN", "1000001"):

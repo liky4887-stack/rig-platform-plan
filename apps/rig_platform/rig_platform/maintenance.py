@@ -64,9 +64,10 @@ def _masters(config):
     expense = frappe.get_doc("Account", config["expense_account"])
     cost = frappe.get_doc("Cost Center", config["cost_center"])
     if (warehouse.company != company or warehouse.is_group or warehouse.disabled or
+            warehouse.warehouse_type == "Transit" or warehouse.is_rejected_warehouse or
             expense.company != company or expense.is_group or expense.disabled or expense.root_type != "Expense" or
             cost.company != company or cost.is_group or cost.disabled):
-        frappe.throw(_("The maintenance warehouse, expense account and cost center must be active leaf records in the rig's company."))
+        frappe.throw(_("Use an active operational warehouse, expense account and cost center in the rig's company. Transit and rejected stock cannot be issued."))
     if not erpnext.is_perpetual_inventory_enabled(company):
         frappe.throw(_("Perpetual inventory must be enabled for the maintenance company."))
     return frappe.db.get_value("Company", company, "default_currency")
@@ -148,13 +149,13 @@ def rig_orders(rig: str):
                                   fields=["name", "report_date", "tour"], order_by="report_date desc", limit_page_length=50)
         if reports:
             activities = frappe.get_all("Daily Report Activity", filters={"parenttype": "Daily Report", "parentfield": "activities",
-                                                                          "parent": ["in", [report.name for report in reports]]},
+                                                                          "parent": ["in", [str(report.name) for report in reports]]},
                                         fields=["name", "parent", "idx", "operation_code", "start_time", "end_time"], order_by="idx asc")
             by_report = {}
             for activity in activities:
-                by_report.setdefault(activity.pop("parent"), []).append(activity)
+                by_report.setdefault(str(activity.pop("parent")), []).append(activity)
             for report in reports:
-                report["activities"] = by_report.get(report.name, [])
+                report["activities"] = by_report.get(str(report.name), [])
     return {"user": user, "can_request": can_request, "can_post": can_post, "configured": ready,
             "warehouse": config["warehouse"], "rules": rules, "reports": reports, "orders": orders}
 
@@ -205,7 +206,11 @@ def _stock_entry(order, basic_rate=None):
            "t_warehouse" if returning else "s_warehouse": order.warehouse}
     if returning:
         row.update(set_basic_rate_manually=1, basic_rate=float(basic_rate))
-    doc = frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": purpose, "purpose": purpose, "company": order.company,
+    native_types = frappe.get_all("Stock Entry Type", filters={"purpose": purpose, "is_standard": 1},
+                                  pluck="name", limit_page_length=2)
+    if len(native_types) != 1:
+        frappe.throw(_("Configure the standard ERPNext stock entry type for {0} before posting.").format(_(purpose)))
+    doc = frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": native_types[0], "purpose": purpose, "company": order.company,
                           "remarks": f"Rig maintenance {order.name}", "items": [row]})
     # Narrow service write: all fields come from the locked, validated work order, never from the HTTP POST body.
     doc.insert(ignore_permissions=True)

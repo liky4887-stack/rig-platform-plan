@@ -188,7 +188,7 @@ Work performed,العمل المنفّذ
 Use the rig maintenance workflow. Posted records can only be corrected by a reversal.,استخدم مسار صيانة الحفارة. تصحيح السجلات المرحّلة يتم بقيد عكسي فقط.
 You do not have access to this maintenance action.,ليس لديك صلاحية لهذه العملية.
 "Configure the rig's maintenance company, warehouse, expense account and cost center first.",اضبط شركة الصيانة والمستودع وحساب المصروف ومركز التكلفة للحفارة أولاً.
-"The maintenance warehouse, expense account and cost center must be active leaf records in the rig's company.",يجب أن يكون المستودع وحساب المصروف ومركز التكلفة سجلات نهائية نشطة ضمن شركة الحفارة.
+"Use an active operational warehouse, expense account and cost center in the rig's company. Transit and rejected stock cannot be issued.",اختر مستودع تشغيل وحساب مصروف ومركز تكلفة نشطة ضمن شركة الحفارة. لا يُصرف مخزون قيد النقل أو مرفوض.
 Perpetual inventory must be enabled for the maintenance company.,فعّل نظام الجرد المستمر لشركة الصيانة أولاً.
 Quantity must be a positive whole number in the stock unit.,أدخل كمية صحيحة موجبة بوحدة المخزون.
 "Use an active stock item without serial or batch tracking, with negative stock disabled.",اختر صنف مخزون نشطاً بلا تتبع تسلسلي أو دُفعات، ولا يسمح بالمخزون السالب.
@@ -209,3 +209,4 @@ Only a posted maintenance order can be reversed.,يمكن عكس أمر الصي
 The original company currency or stock unit has changed. Ask Finance to reconcile this voucher.,تغيّرت عملة الشركة الأصلية أو وحدة المخزون. اطلب من المالية مطابقة المستند.
 The return does not exactly offset the original stock and finance posting. Nothing was reversed.,الإرجاع لا يطابق حركة المخزون والقيد المالي الأصليين. لم يُعكس شيء.
 Approve or reverse using your signed-in rig platform session.,نفّذ الاعتماد أو العكس من جلسة دخولك إلى منصة الحفارات.
+Configure the standard ERPNext stock entry type for {0} before posting.,اضبط نوع حركة المخزون القياسي في ERPNext للعملية {0} قبل الترحيل.

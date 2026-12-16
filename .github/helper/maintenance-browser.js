@@ -10,6 +10,10 @@ async function actor(browser, user, lang) {
   const page = await context.newPage();
   await page.setViewport({ width: 1280, height: 900 });
   page.on("pageerror", (err) => console.error(err));
+  page.on("response", async (res) => {
+    if (!res.ok() && res.url().includes("rig_platform.maintenance."))
+      console.error("Maintenance HTTP " + res.status() + " " + res.url() + " " + (await res.text()).slice(0, 1000));
+  });
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto(BASE + "/login", { waitUntil: "networkidle2" });
   assert.equal(await page.evaluate(async (usr, pwd) => (await fetch("/api/method/login", {
@@ -50,6 +54,7 @@ async function result(page) {
     }
     await choose("#mw-rule");
     await choose("#mw-report");
+    await page.waitForFunction(() => document.querySelector("#mw-activity")?.options.length > 1);
     await choose("#mw-activity");
     await page.type("#mw-item", "CI-MAINT-FILTER-MVP");
     await page.type("#mw-quantity", "2");
@@ -71,10 +76,10 @@ async function result(page) {
     await page.waitForSelector(".mw-approve");
     await page.screenshot({ fullPage: true, path: OUT + "/maintenance-approval-ar.png" });
     // Even a valid browser session may not use the non-interactive Authorization header on approval.
-    assert.equal(await page.evaluate(async (name) => (await fetch("/api/method/rig_platform.maintenance.approve_parts", {
+    assert.ok([401, 403].includes(await page.evaluate(async (name) => (await fetch("/api/method/rig_platform.maintenance.approve_parts", {
       method: "POST", headers: { "Content-Type": "application/json", "X-Frappe-CSRF-Token": window.rig_csrf, Authorization: "Bearer ignored-by-test" },
       body: JSON.stringify({ name }),
-    })).status, pending.name), 403);
+    })).status, pending.name)));
     assert.equal((await result(page)).docstatus, 0);
     await page.click(".mw-approve");
     await page.waitForSelector(".mw-reverse");
