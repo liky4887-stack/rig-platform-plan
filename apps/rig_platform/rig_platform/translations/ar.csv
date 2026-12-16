@@ -210,3 +210,4 @@ The original company currency or stock unit has changed. Ask Finance to reconcil
 The return does not exactly offset the original stock and finance posting. Nothing was reversed.,الإرجاع لا يطابق حركة المخزون والقيد المالي الأصليين. لم يُعكس شيء.
 Approve or reverse using your signed-in rig platform session.,نفّذ الاعتماد أو العكس من جلسة دخولك إلى منصة الحفارات.
 Configure the standard ERPNext stock entry type for {0} before posting.,اضبط نوع حركة المخزون القياسي في ERPNext للعملية {0} قبل الترحيل.
+Open the rig platform directly to approve or reverse this order.,افتح منصة الحفارات مباشرة لاعتماد هذا الأمر أو عكسه.

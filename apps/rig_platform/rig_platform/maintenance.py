@@ -5,14 +5,13 @@ exceptions must propagate (no partial commits). Only these POST methods can writ
 """
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
-from secrets import compare_digest
 from uuid import UUID
 
 import erpnext
 import frappe
 from erpnext.stock.stock_ledger import is_negative_stock_allowed
 from frappe import _
-from frappe.utils import flt, getdate, now_datetime
+from frappe.utils import flt, get_url, getdate, now_datetime
 
 from rig_platform.logic.permissions import ADMIN, APPROVER, COMPANY_MAN, VIEWER
 from rig_platform.maintenance_record import WORKFLOW_WRITE
@@ -41,10 +40,14 @@ def _approval_actor():
     # LoginManager established the session before Frappe processes optional API/OAuth headers.
     # Match that actual session to the resolved actor rather than re-parsing raw cookies.
     login = getattr(frappe.local, "login_manager", None)
-    csrf = frappe.session.data.csrf_token
-    if (request is None or request.method != "POST" or getattr(login, "user", None) != user or
-            not csrf or not compare_digest(request.headers.get("X-Frappe-CSRF-Token", ""), csrf)):
+    if request is None or request.method != "POST" or getattr(login, "user", None) != user:
         frappe.throw(_("Approve or reverse using your signed-in rig platform session."), frappe.PermissionError)
+    # Frappe owns CSRF token validation. Also reject cross-origin posting independently of that
+    # configuration, without tying approvals to a token read from this site's custom HTML template.
+    fetch_site = request.headers.get("Sec-Fetch-Site")
+    origin = request.headers.get("Origin")
+    if fetch_site not in (None, "same-origin") or (fetch_site != "same-origin" and origin != get_url().rstrip("/")):
+        frappe.throw(_("Open the rig platform directly to approve or reverse this order."), frappe.PermissionError)
     return user
 
 
@@ -133,10 +136,6 @@ def rig_orders(rig: str):
     roles = frappe.get_roles(user)
     can_request = COMPANY_MAN in roles or ADMIN in roles
     can_post = APPROVER in roles  # System Manager alone is not operational approval authority.
-    # Get the token from the same authenticated session as the orders, rather than relying on
-    # a custom HTML template context. The Frappe login manager excludes token-only callers.
-    login = getattr(frappe.local, "login_manager", None)
-    csrf_token = frappe.sessions.get_csrf_token() if getattr(login, "user", None) == user else None
     rows = frappe.get_list(ORDER, filters={"rig": rig}, fields=list(ORDER_FIELDS), order_by="creation desc", limit_page_length=50)
     orders = [row | {"reversal": None} for row in rows]
     names = [row["name"] for row in orders if row["docstatus"] == 1]
@@ -163,7 +162,7 @@ def rig_orders(rig: str):
             for report in reports:
                 report["activities"] = by_report.get(str(report.name), [])
     return {"user": user, "can_request": can_request, "can_post": can_post, "configured": ready,
-            "warehouse": config["warehouse"], "rules": rules, "reports": reports, "orders": orders, "csrf_token": csrf_token}
+            "warehouse": config["warehouse"], "rules": rules, "reports": reports, "orders": orders}
 
 
 @frappe.whitelist(methods=["POST"])
