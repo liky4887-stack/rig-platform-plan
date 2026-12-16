@@ -83,6 +83,7 @@ async function result(page) {
     assert.equal((await result(page)).docstatus, 0);
     await page.click(".mw-approve");
     await page.waitForSelector(".mw-reverse");
+    assert.equal(await page.$eval("#mw-outcome", (el) => el.classList.contains("okmsg")), true);
     const approved = await result(page);
     assert.equal(approved.name, pending.name);
     assert.equal(approved.docstatus, 1);
