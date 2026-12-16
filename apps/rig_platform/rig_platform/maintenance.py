@@ -5,6 +5,7 @@ exceptions must propagate (no partial commits). Only these POST methods can writ
 """
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
+from secrets import compare_digest
 from uuid import UUID
 
 import erpnext
@@ -37,11 +38,12 @@ def _approval_actor():
     request = getattr(frappe.local, "request", None)
     if request is None and frappe.in_test:
         return user  # direct domain calls in the real-site integration tests
-    sid = frappe.session.sid
+    # LoginManager established the session before Frappe processes optional API/OAuth headers.
+    # Match that actual session to the resolved actor rather than re-parsing raw cookies.
+    login = getattr(frappe.local, "login_manager", None)
     csrf = frappe.session.data.csrf_token
-    if (request is None or request.method != "POST" or not sid or sid == "Guest" or
-            request.cookies.get("sid") != sid or not csrf or request.headers.get("X-Frappe-CSRF-Token") != csrf or
-            request.headers.get("Authorization")):
+    if (request is None or request.method != "POST" or getattr(login, "user", None) != user or
+            not csrf or not compare_digest(request.headers.get("X-Frappe-CSRF-Token", ""), csrf)):
         frappe.throw(_("Approve or reverse using your signed-in rig platform session."), frappe.PermissionError)
     return user
 
