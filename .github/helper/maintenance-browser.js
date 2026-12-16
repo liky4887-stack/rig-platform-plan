@@ -22,11 +22,12 @@ async function actor(browser, user, lang) {
 }
 
 async function openMaintenance(page) {
-  await page.waitForSelector(".nav button:nth-child(18)");
-  await page.click(".nav button:nth-child(18)");
+  await page.waitForSelector('.nav [data-page="rigs"]');
+  await page.click('.nav [data-page="rigs"]');
   await page.waitForSelector(".rt-rig.on");
   assert.equal(await page.$eval(".rt-rig.on", (el) => el.textContent.trim()), "DEMO-1");
-  await page.click(".rt-leaf:last-child");
+  await page.waitForSelector('.rt-leaf[data-leaf="maintenance"]');
+  await page.click('.rt-leaf[data-leaf="maintenance"]');
   await page.waitForSelector(".rt-panel .mw");
 }
 
