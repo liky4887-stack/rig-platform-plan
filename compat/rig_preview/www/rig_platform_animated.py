@@ -21,6 +21,8 @@ def get_context(context):
         raise frappe.Redirect
     if not permitted():
         frappe.throw("Not permitted", frappe.PermissionError)
+    frappe.local.response_headers["Cache-Control"] = "private, no-store"
+    context.csrf_token = frappe.sessions.get_csrf_token()
     context.no_header = 1
     context.title = "Rig Platform"
     context.has_film = media_ready()

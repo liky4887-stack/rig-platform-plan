@@ -21,8 +21,8 @@ def apply_login_skin(context):
     return {
         **({"logo": brand} if brand else {}),
         "body_class": f"{context.get('body_class') or ''} rig-glass-login".strip(),
-        "web_include_css": [*(context.get("web_include_css") or []), "/assets/rig_platform/css/rig-glass.css?v=4"],
-        "web_include_js": [*(context.get("web_include_js") or []), "/assets/rig_platform/js/rig-login-language.js?v=2",
-                           "/assets/rig_platform/js/rig-vesper-optics.js?v=1"],
+        "web_include_css": [*(context.get("web_include_css") or []), "/assets/rig_platform/css/rig-glass.css?v=warm-1"],
+        "web_include_js": [*(context.get("web_include_js") or []), "/assets/rig_platform/js/rig-theme.js?v=1", "/assets/rig_platform/js/rig-login-language.js?v=warm-1",
+                           "/assets/rig_platform/js/rig-vesper-optics.js?v=warm-1"],
         "boot": {**(context.get("boot") or {}), "lang": frappe.local.lang},
     }
