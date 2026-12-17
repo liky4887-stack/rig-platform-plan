@@ -1,7 +1,12 @@
-# rig-platform-plan
+# Rig Platform
 
-Docs-first repo for the 12-rig platform plan review (v3.12 with the corrected v3.13 view).
-The review file is `data/source/consolidated-review-plan-v3-12.md`. It is a review of the plan, not the plan. Plan v3.12 itself is not in this repo (OPEN).
+Rig Platform is the private, Arabic-first drilling operations app built on Frappe and ERPNext v16. The native frontend, backend, setup instructions, tests and planning documents live in this repository. It is separate from the Supabase-backed rigs dashboard.
+
+## Start here
+
+- [Native Frappe application](apps/rig_platform/): DocTypes, business rules, native operations screens and API.
+- [Animated interface and private preview setup](docs/ANIMATED_RIG_PREVIEW.md): the new interface uses the same ERPNext database and Frappe login as the operations page. It is opt-in on a private instance. The first preview uses an empty ERPNext database, with no sample or company records. This repository is not a running preview and does not contain the private footage.
+- [Project plan](docs/PLAN.md) and [review source](data/source/consolidated-review-plan-v3-12.md): the source is a review of plan v3.12 with the corrected v3.13 view; the full plan v3.12 is not in this repo.
 
 Every number or rule cites a line of the review as `L<n>`. Labels: MEASURED (computed here and shown by a run), INFERENCE, OPEN (not decided in the file).
 
