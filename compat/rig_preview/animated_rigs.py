@@ -1,5 +1,6 @@
 """Native, read-only data and guarded private media for the animated Rig Platform view."""
 from base64 import b64encode
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -35,7 +36,19 @@ def _list(doctype, *, filters=None, fields, order_by=None, maximum=100):
 @frappe.whitelist(methods=["GET"])
 def fleet():
     _guard()
-    return _list("Rig", fields=["name", "rig_name", "current_status", "rig_type", "location"], order_by="rig_name asc", maximum=100)
+    result = _list("Rig", fields=["name", "rig_name", "current_status", "rig_type", "location"], order_by="rig_name asc", maximum=100)
+    result["slots"] = _approved_slots(frappe.conf.get("rig_preview_slots"), result["rows"])
+    return result
+
+
+def _approved_slots(mapping, rows):
+    if not isinstance(mapping, dict):
+        return {}
+    permitted = {r["name"] for r in rows}
+    slots = {k: v for k, v in mapping.items() if k in {str(i) for i in range(1, 13)}
+             and isinstance(v, str) and v in permitted}
+    counts = Counter(slots.values())
+    return {k: v for k, v in slots.items() if counts[v] == 1}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -49,6 +62,7 @@ def record(rig: str):
         frappe.throw("Rig not available", frappe.PermissionError)
     frappe.get_doc("Rig", rig).check_permission("read")
     filters = {"rig": rig}
+    crew = _list("Crew Member", filters=filters, fields=["name", "person_name", "position", "status"], order_by="person_name asc")
     books = _list("Controlled Document", filters=filters, fields=["name", "title", "doc_kind", "revision"], order_by="title asc")
     parts = _list("Spare Part", filters=filters, fields=["name", "part_code", "part_name", "on_hand", "item_code"], order_by="part_code asc")
     for row in parts["rows"]:
@@ -68,7 +82,7 @@ def record(rig: str):
                     order_by="asset_name asc", maximum=100) if linked_assets else
               {"status": "available" if _row_access("Asset") else "restricted", "rows": [], "more": False})
     return {"rig": rig_row["rows"][0], "documents": books, "spares": parts, "maintenance": rules,
-            "movements": movements, "daily": daily, "assets": assets, "vehicles": _vehicles_for_rig(rig)}
+            "movements": movements, "daily": daily, "crew": crew, "assets": assets, "vehicles": _vehicles_for_rig(rig)}
 
 
 def _vehicles_for_rig(rig):

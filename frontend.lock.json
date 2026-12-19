@@ -1,6 +1,6 @@
 {
   "repository": "liky4887-stack/rig-platform-frontend",
-  "revision": "ea5716f140352e61fe69142c737dcd6448b660ec",
+  "revision": "0a6db93d16f77cdac8cbf0765e884a65d6f873ec",
   "files": {
     "public/css/animated-rigs.css": "public/css/animated-rigs.css",
     "public/css/rig-glass.css": "public/css/rig-glass.css",
@@ -39,6 +39,13 @@
     "public/js/rig-wordmark-footer.mjs": "public/js/rig-wordmark-footer.mjs",
     "public/js/source-scroll-film.mjs": "public/js/source-scroll-film.mjs",
     "templates/rig-platform-animated.html": "www/rig-platform-animated.html",
-    "templates/rig-platform.html": "www/rig-platform.html"
+    "templates/rig-platform.html": "www/rig-platform.html",
+    "public/css/rig-caravan.css": "public/css/rig-caravan.css",
+    "public/css/rig-fleet-diagram.css": "public/css/rig-fleet-diagram.css",
+    "public/images/rig-entry-yard.svg": "public/images/rig-entry-yard.svg",
+    "public/images/rig-entry-yard-portrait.svg": "public/images/rig-entry-yard-portrait.svg",
+    "public/images/rig-function-diagram.svg": "public/images/rig-function-diagram.svg",
+    "public/js/rig-caravan.mjs": "public/js/rig-caravan.mjs",
+    "templates/rig-platform-entry.html": "www/rig-platform-entry.html"
   }
 }

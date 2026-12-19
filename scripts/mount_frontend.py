@@ -44,7 +44,7 @@ def install(frontend, check=False):
     for inp, out in lock['files'].items():
         s, d = frontend / relative(inp), APP / relative(out)
         if not (re.fullmatch(r'public/(?:css|fonts|images|js)/[^/]+', inp) and inp == out
-                or re.fullmatch(r'templates/rig-platform(?:-animated)?\.html', inp) and out == 'www/' + s.name):
+                or re.fullmatch(r'templates/rig-platform(?:-animated|-entry)?\.html', inp) and out == 'www/' + s.name):
             raise ValueError(f'Invalid frontend asset mapping: {inp} to {out}')
         if tree.get(inp) != '100644' or not s.is_file() or s.resolve(strict=True) != s:
             raise ValueError(f'Missing or non-regular tracked frontend asset: {inp}')
