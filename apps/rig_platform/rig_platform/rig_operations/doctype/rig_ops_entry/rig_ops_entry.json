@@ -1,0 +1,127 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Ops Entry",
+ "module": "Rig Operations",
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "track_changes": 1,
+ "field_order": [
+  "request_key",
+  "kind",
+  "location",
+  "recorded_by",
+  "recorded_at",
+  "activity_date",
+  "record_state",
+  "amount",
+  "unit",
+  "duration_minutes",
+  "issues",
+  "summary",
+  "details",
+  "closed_by",
+  "closed_at",
+  "closure_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "request_key",
+   "label": "Request Key",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "kind",
+   "label": "Kind",
+   "fieldtype": "Select",
+   "options": "Drilling\nSafety\nCamp\nCamp Repair\nMechanical\nElectrical\nAttendance",
+   "reqd": 1
+  },
+  {
+   "fieldname": "location",
+   "label": "Location",
+   "fieldtype": "Link",
+   "options": "Rig Ops Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "recorded_by",
+   "label": "Recorded By",
+   "fieldtype": "Link",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "recorded_at",
+   "label": "Recorded At",
+   "fieldtype": "Datetime",
+   "reqd": 1
+  },
+  {
+   "fieldname": "activity_date",
+   "label": "Activity Date",
+   "fieldtype": "Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "record_state",
+   "label": "Record State",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amount",
+   "label": "Amount",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "unit",
+   "label": "Unit",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "duration_minutes",
+   "label": "Duration Minutes",
+   "fieldtype": "Int"
+  },
+  {
+   "fieldname": "issues",
+   "label": "Issues",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "summary",
+   "label": "Summary",
+   "fieldtype": "Small Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "details",
+   "label": "Details",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "closed_by",
+   "label": "Closed By",
+   "fieldtype": "Link",
+   "options": "User"
+  },
+  {
+   "fieldname": "closed_at",
+   "label": "Closed At",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "closure_note",
+   "label": "Closure Note",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  }
+ ]
+}

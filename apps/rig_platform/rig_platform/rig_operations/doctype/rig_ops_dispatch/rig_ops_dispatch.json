@@ -1,0 +1,142 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Ops Dispatch",
+ "module": "Rig Operations",
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "track_changes": 1,
+ "field_order": [
+  "request_key",
+  "origin",
+  "destination",
+  "driver",
+  "truck",
+  "item",
+  "quantity",
+  "cargo",
+  "stage",
+  "ordered_by",
+  "ordered_at",
+  "handed_over_by",
+  "handed_over_at",
+  "received_by",
+  "received_at",
+  "received_quantity",
+  "used_quantity"
+ ],
+ "fields": [
+  {
+   "fieldname": "request_key",
+   "label": "Request Key",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "origin",
+   "label": "Origin",
+   "fieldtype": "Link",
+   "options": "Rig Ops Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "destination",
+   "label": "Destination",
+   "fieldtype": "Link",
+   "options": "Rig Ops Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "driver",
+   "label": "Driver",
+   "fieldtype": "Link",
+   "options": "Rig Ops Registry",
+   "reqd": 1
+  },
+  {
+   "fieldname": "truck",
+   "label": "Truck",
+   "fieldtype": "Link",
+   "options": "Rig Ops Registry",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item",
+   "label": "Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "quantity",
+   "label": "Quantity",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cargo",
+   "label": "Cargo",
+   "fieldtype": "Small Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "stage",
+   "label": "Stage",
+   "fieldtype": "Select",
+   "options": "Ordered\nIn Transit\nReceived\nReceipt Difference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ordered_by",
+   "label": "Ordered By",
+   "fieldtype": "Link",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ordered_at",
+   "label": "Ordered At",
+   "fieldtype": "Datetime",
+   "reqd": 1
+  },
+  {
+   "fieldname": "handed_over_by",
+   "label": "Handed Over By",
+   "fieldtype": "Link",
+   "options": "User"
+  },
+  {
+   "fieldname": "handed_over_at",
+   "label": "Handed Over At",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "received_by",
+   "label": "Received By",
+   "fieldtype": "Link",
+   "options": "User"
+  },
+  {
+   "fieldname": "received_at",
+   "label": "Received At",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "received_quantity",
+   "label": "Received Quantity",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "used_quantity",
+   "label": "Used Quantity",
+   "fieldtype": "Data",
+   "default": "0"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  }
+ ]
+}

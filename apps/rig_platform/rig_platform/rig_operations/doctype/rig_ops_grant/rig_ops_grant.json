@@ -1,0 +1,50 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Ops Grant",
+ "module": "Rig Operations",
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "track_changes": 1,
+ "field_order": [
+  "account",
+  "job",
+  "location",
+  "active"
+ ],
+ "fields": [
+  {
+   "fieldname": "account",
+   "label": "Account",
+   "fieldtype": "Link",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "job",
+   "label": "Job",
+   "fieldtype": "Select",
+   "options": "Leadership\nMechanical Supervisor\nElectrical Supervisor\nMechanic\nElectrician\nCamp Maintenance\nCamp Supervisor\nCamp Manager\nSafety Officer\nSafety Manager\nTool Pusher\nNight Pusher\nDriller\nTruck Pusher\nTransport Staff\nStoreman",
+   "reqd": 1
+  },
+  {
+   "fieldname": "location",
+   "label": "Location",
+   "fieldtype": "Link",
+   "options": "Rig Ops Location"
+  },
+  {
+   "fieldname": "active",
+   "label": "Active",
+   "fieldtype": "Check",
+   "default": "1"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ]
+}

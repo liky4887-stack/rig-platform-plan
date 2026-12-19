@@ -1,0 +1,50 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Ops Location",
+ "module": "Rig Operations",
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "track_changes": 1,
+ "field_order": [
+  "display_name",
+  "site_kind",
+  "rig",
+  "is_active"
+ ],
+ "fields": [
+  {
+   "fieldname": "display_name",
+   "label": "Display Name",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "site_kind",
+   "label": "Site Kind",
+   "fieldtype": "Select",
+   "options": "Rig\nBase",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rig",
+   "label": "Rig",
+   "fieldtype": "Link",
+   "options": "Rig"
+  },
+  {
+   "fieldname": "is_active",
+   "label": "Is Active",
+   "fieldtype": "Check",
+   "default": "1"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ]
+}

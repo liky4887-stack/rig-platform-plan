@@ -1,0 +1,14 @@
+# Private pilot, December 19
+
+Staged code only; disabled unless the isolated site sets `rig_operations_pilot` to the JSON boolean `true`. New tables have no direct ordinary role permissions. `Rig Ops Grant` maps named accounts to explicit locations and jobs. The site admin configures test-only locations and role assignments; no legacy deployment role is granted or modified. This pilot is not an ERPNext production activation, a data import, a storage location for real company records, or an HR integration. Do not enable on the shared preview without dedicated release and role-provisioning verification.
+
+## First native slice
+
+- Driller enters own assigned rig drilling quantity, units, duration, obstacles/issues and date directly. Tool/Night Pusher may consult assigned-rig entries; there is no Driller integration. Hours are not payroll or personnel records. Attendance data/transfer is still gated pending exact fields and destination.
+- Local Safety Officer records, central Safety Manager closes with a reason and timestamp; no permit or reopen action. Safety, camp, rig trade and transport reads have separate scopes; defaults do not expose personal HR or outside-rig records. Camp Maintenance can be assigned across locations; a rig mechanic/electrician may not. Camp/repair/trade entries in this slice are narrowly scoped evidence, not complete equipment, inventory or supervisor approval workflows.
+- Truck Pusher can see registered drivers, active truck count and completed delivery count for the chosen month, then order a dispatch with a driver/truck/item/origin/destination. Sender storeman confirms matching actual handover; receiver records the actual quantity (shortfall distinct); later use has its own evidence tied to the order. Counts use confirmed positive receipts by destination, not route runs. Only the new documentary tables change. No stock vouchers, inventory quantities, purchase orders or financial posting; open variance, external city trips, secondary transport personnel, and monthly lock are not enabled by this slice.
+- Production grants, actual warehouse ledgers, controlled attachment policies, room/camp occupancy and specialized lists, planned maintenance/approval, document revisions and connection to the approved visual scene all require independent end-to-end QA. Do not use older PDFs for the Driller integration or mechanic mobility; the later owner decisions supersede them.
+
+## Test acceptance
+
+Free private CI provisions only synthetic test schema/roles. Exercise denied role actions and native record permissions, wrong rig and wrong storeman, partial receipt, retry behavior, separate usage and unchanged Stock Entry, Stock Ledger Entry and GL Entry counts. Same-SHA CI evidence and paired frontend/browser QA are required before live changes.

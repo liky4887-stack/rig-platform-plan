@@ -1,0 +1,60 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Ops Registry",
+ "module": "Rig Operations",
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "track_changes": 1,
+ "field_order": [
+  "kind",
+  "display_name",
+  "chassis",
+  "insurance_from",
+  "insurance_until",
+  "active"
+ ],
+ "fields": [
+  {
+   "fieldname": "kind",
+   "label": "Kind",
+   "fieldtype": "Select",
+   "options": "Driver\nTruck",
+   "reqd": 1
+  },
+  {
+   "fieldname": "display_name",
+   "label": "Display Name",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "chassis",
+   "label": "Chassis",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "insurance_from",
+   "label": "Insurance From",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "insurance_until",
+   "label": "Insurance Until",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "active",
+   "label": "Active",
+   "fieldtype": "Check",
+   "default": "1"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  }
+ ]
+}

@@ -5,6 +5,12 @@ from __future__ import annotations
 import re
 
 _P = [
+    (r"^Enter a decimal as text\.$", "أدخل الكمية بصيغة رقم عشري"),
+    (r"^Invalid decimal quantity\.$", "الكمية العشرية غير صالحة"),
+    (r"^Quantity must fit the allowed range and three decimal places\.$", "أدخل كمية ضمن النطاق المسموح وبحد أقصى ثلاث خانات عشرية"),
+    (r"^Action is not available in this state\.$", "الإجراء غير متاح في الحالة الحالية"),
+    (r"^Receipt cannot exceed the ordered quantity\.$", "كمية الاستلام لا يمكن أن تتجاوز الكمية المطلوبة"),
+    (r"^Usage cannot exceed the quantity actually received\.$", "كمية الاستخدام لا يمكن أن تتجاوز الكمية المستلمة فعلاً"),
     (r"^Invalid cumulative meter hours$", "قيمة الساعات التراكمية للعدّاد غير صالحة"),
     (r"^hours cannot be negative$", "لا يمكن أن تكون الساعات سالبة"),
     (r"^(.+) is not one of (.+)$", "القيمة {0} ليست من القيم المسموحة {1}"),
