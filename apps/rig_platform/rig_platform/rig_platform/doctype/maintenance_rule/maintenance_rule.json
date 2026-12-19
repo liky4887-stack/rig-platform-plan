@@ -10,7 +10,8 @@
   "equipment",
   "interval_hours",
   "last_service_date",
-  "asset"
+  "asset",
+  "use_equipment_meter"
  ],
  "fields": [
   {
@@ -43,7 +44,14 @@
    "fieldtype": "Link",
    "label": "Asset",
    "options": "Asset",
-   "description": "Optional ERPNext Asset this rule belongs to (owner-added). Hours still come from signed daily reports, not from the Asset."
+   "description": "Use a submitted ERPNext Asset for equipment meter tracking."
+  },
+  {
+   "fieldname": "use_equipment_meter",
+   "fieldtype": "Check",
+   "label": "Use equipment hour meter",
+   "default": "0",
+   "description": "When enabled, use recorded meter hours only. A reading is required on the last service date."
   }
  ],
  "permissions": [

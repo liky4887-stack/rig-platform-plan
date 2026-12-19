@@ -29,11 +29,25 @@ def spares():
 
 
 def maintenance_rules():
-    rules = frappe.get_all("Maintenance Rule", fields=["name", "rig", "equipment", "interval_hours", "last_service_date", "asset"], limit_page_length=0)
+    from rig_platform.logic.meter import measured_hours
+
+    rules = frappe.get_all("Maintenance Rule", fields=["name", "rig", "equipment", "interval_hours", "last_service_date", "asset", "use_equipment_meter"], limit_page_length=0)
     for r in rules:
-        r["asset_name"] = (frappe.db.get_value("Asset", r["asset"], "asset_name") if r.get("asset") else None)
-        reps = frappe.get_all("Daily Report", filters={"docstatus": 1, "rig": r["rig"], "report_date": [">", r["last_service_date"]]}, fields=["total_daywork"], limit_page_length=0)
-        r["hours_since"] = round(sum(float(x["total_daywork"] or 0) for x in reps), 2)
+        r["asset_name"] = frappe.db.get_value("Asset", r["asset"], "asset_name") if r.get("asset") else None
+        if r["use_equipment_meter"]:
+            readings = {"maintenance_rule": r["name"], "rig": r["rig"], "asset": r["asset"]}
+            latest_day, latest_hours = frappe.db.get_value(
+                "Rig Meter Reading", {**readings, "reading_date": [">=", r["last_service_date"]]},
+                ["reading_date", "meter_hours"], order_by="reading_date desc",
+            ) or (None, None)
+            baseline = frappe.db.get_value("Rig Meter Reading", {**readings, "reading_date": r["last_service_date"]}, "meter_hours")
+            r["hours_since"] = measured_hours(baseline, latest_hours)
+            r["hours_source"] = "equipment_meter"
+            r["latest_reading_date"] = latest_day
+        else:
+            reps = frappe.get_all("Daily Report", filters={"docstatus": 1, "rig": r["rig"], "report_date": [">", r["last_service_date"]]}, fields=["total_daywork"], limit_page_length=0)
+            r["hours_since"] = round(sum(float(x["total_daywork"] or 0) for x in reps), 2)
+            r["hours_source"] = "signed_shift_proxy"
     return rules
 
 

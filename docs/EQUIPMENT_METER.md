@@ -1,0 +1,10 @@
+# Equipment hour meter pilot
+
+This is a manual, append-only evidence path. It does not make a work order, send a message, approve work, reserve parts, post stock or debit an account. Previous rules are unchanged unless switched explicitly: their due status uses signed shift hours, an estimate, not measured equipment hours.
+
+1. Link a Maintenance Rule to the corresponding submitted ERPNext Asset in the rig’s configured maintenance company. Set a positive interval in hours and the date on which that asset was last serviced. Enable **Use equipment hour meter**. Only use this method for actual cumulative-hour meters.
+2. In Desk, add a **Rig Meter Reading** with the maintenance rule, date, cumulative hours to two decimals and a source/service reference. Enter the counter value recorded during the last service first. On later days, append a reading, not a correction to the previous row. Each rule accepts one reading per site-local calendar date, in date order. The system copies the rig and asset from the rule. A later reading can equal, but cannot be less than, the preceding value.
+3. The existing operations overview and rollup use latest minus service baseline for opted-in rules. A missing baseline shows **unknown**, not zero and not fallback. Existing thresholds stay at 90% (soon) and 100% (due). `hours_source` distinguishes `equipment_meter` from `signed_shift_proxy` in the results. A new service date requires a new reading on that date. There is no certification that the meter, selected asset, or cited source is accurate: verify it against the equipment before scheduling.
+4. Rig Company Man and System Manager can append. Approver and Viewer can read. Rig Client has no access. Editing, deleting and changing the asset or measurement method on a rule with readings are not supported by this record flow. Meter reset/replacement, corrections, late backfill, downtime counter imports, fleet partitions and automatic scheduling are deliberately outside this pilot.
+
+All maintenance posting and accounting approvals continue through the existing separate, controlled workflow.

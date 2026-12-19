@@ -39,12 +39,20 @@ SERVICE_ONLY = ("Rig Maintenance Order", "Rig Maintenance Reversal")
 for doctype in SERVICE_ONLY:
     MATRIX[doctype] = {role: (R,) for role in ROLES}
 
+MATRIX["Rig Meter Reading"] = {COMPANY_MAN: (R, C), APPROVER: (R,), VIEWER: (R,)}
+
 ADMIN_RIGHTS = {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "report": 1, "print": 1, "email": 1, "share": 1}
 
 
 def permission_rows(doctype: str, submittable: bool = False) -> list:
     if doctype in SERVICE_ONLY:
         return [{"role": role, "read": 1, "report": 1, "export": 0} for role in (ADMIN, *ROLES)]
+    if doctype == "Rig Meter Reading":
+        return [
+            {"role": role, "read": 1, "report": 1, "export": 0,
+             **({"create": 1} if role in (ADMIN, COMPANY_MAN) else {})}
+            for role in (ADMIN, *ROLES)
+        ]
     rows = [{"role": ADMIN, **ADMIN_RIGHTS, **({"submit": 1, "cancel": 1, "amend": 1} if submittable else {})}]
     for role in ROLES:
         rights = MATRIX[doctype][role]

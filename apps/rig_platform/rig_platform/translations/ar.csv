@@ -211,3 +211,23 @@ The return does not exactly offset the original stock and finance posting. Nothi
 Approve or reverse using your signed-in rig platform session.,نفّذ الاعتماد أو العكس من جلسة دخولك إلى منصة الحفارات.
 Configure the standard ERPNext stock entry type for {0} before posting.,اضبط نوع حركة المخزون القياسي في ERPNext للعملية {0} قبل الترحيل.
 Open the rig platform directly to approve or reverse this order.,افتح منصة الحفارات مباشرة لاعتماد هذا الأمر أو عكسه.
+Rig Meter Reading,قراءة عدّاد المعدّة
+Use equipment hour meter,استخدم عدّاد ساعات المعدّة
+Reading date,تاريخ القراءة
+Cumulative meter hours,ساعات العدّاد التراكمية
+Source or service reference,المصدر أو مرجع الصيانة
+"When enabled, use recorded meter hours only. A reading is required on the last service date.",لما تفعّل الخيار، الحساب يعتمد على ساعات العدّاد المسجلة فقط. لازم قراءة بتاريخ آخر صيانة.
+Record the reading source or a service reference. Do not enter passwords or personal data.,سجّل مصدر القراءة أو مرجع الصيانة. لا تدخل كلمات مرور أو بيانات شخصية.
+An equipment meter reading cannot be edited.,ما تقدرش تعدّل قراءة عدّاد المعدّة.
+An equipment meter reading cannot be deleted.,ما تقدرش تمسح قراءة عدّاد المعدّة.
+Enable equipment hour meter on a maintenance rule linked to a submitted asset.,فعّل عدّاد الساعات في قاعدة صيانة مربوطة بأصل معتمد.
+The reading date must be between the last service date and today.,تاريخ القراءة لازم يكون بين آخر صيانة واليوم.
+Enter cumulative hours as a non-negative number with up to two decimal places.,أدخل ساعات تراكمية غير سالبة وبحد أقصى خانتين عشريتين.
+Enter the source or service reference.,أدخل المصدر أو مرجع الصيانة.
+Record the meter reading on the last service date before adding later readings.,سجّل قراءة يوم آخر صيانة قبل إضافة قراءات بعده.
+Enter a later reading date and a counter value that does not go backwards.,أدخل تاريخ قراءة أحدث وقيمة عدّاد ما تنقصش.
+Equipment hour meter tracking requires a submitted asset and a positive interval.,متابعة عدّاد ساعات المعدّة تحتاج أصل معتمد وفترة صيانة أكبر من صفر.
+"This meter already has readings. Keep its rig, asset and measurement method unchanged.",العدّاد هذا فيه قراءات. خلّي الحفّارة والأصل وطريقة القياس زي ما هي.
+The last service date cannot be in the future for equipment meter tracking.,تاريخ آخر صيانة ما يكونش في المستقبل في متابعة عدّاد المعدّة.
+The last service date cannot move backwards with equipment meter tracking.,ما تقدرش ترجع تاريخ آخر صيانة لوراء في متابعة عدّاد المعدّة.
+Select an asset that belongs to the rig's maintenance company.,اختَر أصل يتبع نفس شركة صيانة الحفّارة.

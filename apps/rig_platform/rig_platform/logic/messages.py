@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 _P = [
+    (r"^Invalid cumulative meter hours$", "قيمة الساعات التراكمية للعدّاد غير صالحة"),
     (r"^hours cannot be negative$", "لا يمكن أن تكون الساعات سالبة"),
     (r"^(.+) is not one of (.+)$", "القيمة {0} ليست من القيم المسموحة {1}"),
     (r"^no session user$", "لا يوجد مستخدم مسجّل الدخول"),

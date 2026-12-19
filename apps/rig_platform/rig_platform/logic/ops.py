@@ -16,11 +16,15 @@ def spare_status(parts):
 
 
 def maintenance_status(rules):
-    """rules: dicts with interval_hours and hours_since (running hours since last service). Hours are daywork hours of signed reports, a proxy (OPEN: equipment run-hours are not recorded)."""
+    """Estimate due status only when the selected source has supplied hours."""
     out = []
     for r in rules:
-        iv, hs = float(r["interval_hours"]), float(r["hours_since"] or 0)
-        out.append({**r, "pct": round(100 * hs / iv, 1) if iv > 0 else None, "status": "unknown" if iv <= 0 else "due" if hs >= iv else "soon" if hs >= MAINT_SOON * iv else "ok"})
+        iv, hours = float(r["interval_hours"]), r["hours_since"]
+        if hours is None or iv <= 0:
+            out.append({**r, "pct": None, "status": "unknown"})
+            continue
+        hs = float(hours)
+        out.append({**r, "pct": round(100 * hs / iv, 1), "status": "due" if hs >= iv else "soon" if hs >= MAINT_SOON * iv else "ok"})
     return out
 
 
