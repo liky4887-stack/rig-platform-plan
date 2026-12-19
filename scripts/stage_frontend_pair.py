@@ -14,7 +14,7 @@ from mount_frontend import relative
 ROOT = Path(__file__).resolve().parents[1]
 APP_REL = Path('apps/rig_platform/rig_platform')
 OVERLAY = Path('compat/rig_preview')
-OVERLAY_FILES = ('diagram_entries.py', 'animated_rigs.py', 'preview_glass.py', 'www/rig_platform.py', 'www/rig_platform_animated.py', 'www/rig_platform_entry.py')
+OVERLAY_FILES = ('diagram_entries.py', 'animated_rigs.py', 'preview_glass.py', 'www/rig_platform.py', 'www/rig_platform_animated.py', 'www/rig_platform_entry.py', 'www/rig_platform_operations.py')
 
 
 def stage(frontend, output, root=ROOT):
