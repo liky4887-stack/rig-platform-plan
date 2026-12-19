@@ -9,7 +9,7 @@ import frappe
 
 
 RIG_ROLES = {"Rig Company Man", "Rig Approver", "Rig Viewer", "System Manager"}
-MEDIA_NAME = re.compile(r"(?:first\.webp|terminal\.png|single-rig\.webp|[vh]-(?:first|last)\.webp|[vh](?:0\d|1\d)\.webp|wide(?:0\d|1\d|2[0-5])\.webp|scroll(?:0\d|1[0-8])\.webp|(?:[01]\d\d|2[0-3]\d|24[0-8])\.webp)\Z")
+MEDIA_NAME = re.compile(r"(?:first\.webp|terminal\.png|single-rig\.webp|rig-(?:landscape|portrait)\.webp|[vh]-(?:first|last)\.webp|[vh](?:0\d|1\d)\.webp|wide(?:0\d|1\d|2[0-5])\.webp|scroll(?:0\d|1[0-8])\.webp|(?:[01]\d\d|2[0-3]\d|24[0-8])\.webp)\Z")
 
 
 def permitted():

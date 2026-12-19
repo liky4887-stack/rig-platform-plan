@@ -27,11 +27,14 @@ class CaravanPreviewTests(unittest.TestCase):
         self.assertEqual(guest_apis(BASE / 'animated_rigs.py'), [])
         self.assertEqual(guest_apis(BASE / 'preview_glass.py'), ['caravan_still'])
 
-    def test_single_rig_crop_is_exactly_allowlisted_and_uses_the_same_guard(self):
+    def test_rig_scene_images_are_exactly_allowlisted_and_uses_the_same_guard(self):
         tree = ast.parse((BASE / 'animated_rigs.py').read_text())
         rule = next(n.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'MEDIA_NAME')
         regex = re.compile(ast.literal_eval(rule.args[0]))
         self.assertIsNotNone(regex.fullmatch('single-rig.webp'))
+        self.assertIsNotNone(regex.fullmatch('rig-landscape.webp'))
+        self.assertIsNotNone(regex.fullmatch('rig-portrait.webp'))
+        self.assertIsNone(regex.fullmatch('rig-landscape.png'))
         for name in ('single-rig.png', 'single-rig-2.webp', 'private/single-rig.webp'):
             self.assertIsNone(regex.fullmatch(name))
         fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'frame')
