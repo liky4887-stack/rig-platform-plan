@@ -192,6 +192,10 @@ def portrait_track():
 @frappe.whitelist(methods=["GET"])
 def frame(name: str):
     _guard()
+    return _read_frame(name)
+
+
+def _read_frame(name):
     if not isinstance(name, str) or not MEDIA_NAME.fullmatch(name):
         frappe.throw("Frame not found", frappe.DoesNotExistError)
     root = _media_root()
@@ -207,3 +211,13 @@ def frame(name: str):
     response = as_raw()
     response.headers.update({"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin"})
     return response
+
+
+@frappe.whitelist(methods=['GET'])
+def operations_frame(name: str):
+    if name not in ('rig-landscape.webp', 'rig-portrait.webp'):
+        frappe.throw('Frame not found', frappe.DoesNotExistError)
+    from rig_platform.operations_api import workspace
+    if frappe.conf.get('rig_animated_preview') is not True or not any(r['slot'] for r in workspace()['locations']):
+        frappe.throw('Not permitted', frappe.PermissionError)
+    return _read_frame(name)

@@ -24,9 +24,11 @@ def _invalid(message):
     frappe.throw(_(message), frappe.ValidationError)
 
 
-def _grants():
+def _grants(required=True):
     if frappe.conf.get('rig_operations_pilot') is not True or frappe.session.user in ('Guest', 'Administrator'):
-        _deny()
+        if required:
+            _deny()
+        return ()
     current = frappe.get_all(GRANT, filters={'account': frappe.session.user, 'active': 1}, fields=['job', 'location'], limit_page_length=0)
     active = set(frappe.get_all(LOCATION, filters={'is_active': 1}, pluck='name', limit_page_length=0))
     grants = tuple({Grant(row.job, row.location or None) for row in current if row.job in JOBS
@@ -34,7 +36,7 @@ def _grants():
     # Misconfigured multiple assignments fail closed by job. Camp Maintenance alone may have multiple assigned locations.
     grants = tuple(g for g in grants if g.job in FLEET or g.job == 'Camp Maintenance'
                    or sum(h.job == g.job for h in grants) == 1)
-    if not grants:
+    if not grants and required:
         _deny()
     return grants
 
@@ -124,6 +126,13 @@ def _read_transport(grants):
 def workspace():
     grants = _grants()
     locations = frappe.get_all(LOCATION, filters={'is_active': 1}, fields=['name', 'display_name', 'site_kind', 'rig'], order_by='display_name asc', limit_page_length=0)
+    active_rigs = {row.rig for row in locations if row.site_kind == 'Rig' and row.rig}
+    raw_slots = frappe.conf.get('rig_preview_slots')
+    approved_slots = {}
+    if isinstance(raw_slots, dict):
+        values = [(k, v) for k, v in raw_slots.items() if k in {str(i) for i in range(1, 13)}
+                  and isinstance(v, str) and v in active_rigs]
+        approved_slots = {v: k for k, v in values if sum(other == v for _slot, other in values) == 1}
     visible = []
     for loc in locations:
         if loc.site_kind == 'Rig' and not loc.rig:
@@ -131,8 +140,19 @@ def workspace():
         reads, writes = entry_options(grants, loc.name, loc.site_kind == 'Rig')
         roles = roles_at(grants, loc.name)
         if reads or 'Storeman' in roles or 'Truck Pusher' in roles:
-            visible.append({'id': loc.name, 'label': loc.display_name, 'kind': loc.site_kind, 'rig': loc.rig,
-                            'read': [x for x in reads if x != 'Attendance'], 'write': [x for x in writes if x != 'Attendance'], 'may_close_safety': 'Safety Manager' in roles,
+            points = ['Rig']
+            if 'Drilling' in reads:
+                points.append('Daily Report')
+            if 'Safety' in reads:
+                points.append('HSE Incident')
+            if set(reads) & {'Mechanical', 'Electrical', 'Camp Repair'}:
+                points.append('Repair Log')
+            if 'Storeman' in roles:
+                points.append('Spare Part')
+            visible.append({'id': loc.name, 'label': loc.display_name, 'kind': loc.site_kind,
+                            'slot': approved_slots.get(loc.rig) if loc.site_kind == 'Rig' else None,
+                            'points': points, 'read': [x for x in reads if x != 'Attendance'],
+                            'write': [x for x in writes if x != 'Attendance'], 'may_close_safety': 'Safety Manager' in roles,
                             'storeman': 'Storeman' in roles})
     return {'locations': visible, 'can_dispatch': 'Truck Pusher' in roles_at(grants, None),
             'can_read_transport': _read_transport(grants), 'documentation_only': True}

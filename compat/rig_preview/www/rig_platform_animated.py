@@ -11,6 +11,11 @@ def get_context(context):
         args = frappe.local.request.args
         frappe.local.flags.redirect_location = '/rig-platform-entry' + ('?_lang=en' if args.get('_lang') == 'en' else '')
         raise frappe.Redirect
+    if frappe.conf.get('rig_operations_pilot') is True:
+        from rig_platform.operations_api import _grants
+        if _grants(required=False):
+            frappe.local.flags.redirect_location = '/rig-platform-operations'
+            raise frappe.Redirect
     if not permitted():
         frappe.throw("Not permitted", frappe.PermissionError)
     frappe.local.response_headers["Cache-Control"] = "private, no-store"

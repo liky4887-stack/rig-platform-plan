@@ -11,17 +11,21 @@ class TestOperationsPilot(IntegrationTestCase):
     def setUp(self):
         frappe.set_user('Administrator')
         self.saved_gate = frappe.conf.get('rig_operations_pilot')
+        self.saved_slots = frappe.conf.get('rig_preview_slots')
+        self.addCleanup(self.reset_site)
         frappe.conf['rig_operations_pilot'] = True
         suffix = uuid4().hex[:8]
         self.suffix = suffix
         self.base = self.doc(ops.LOCATION, display_name='QA Base ' + suffix, site_kind='Base', is_active=1).name
         self.r6 = self.rig('QA Rig 6 ' + suffix)
         self.r9 = self.rig('QA Rig 9 ' + suffix)
-        self.addCleanup(self.reset_site)
+        frappe.conf['rig_preview_slots'] = {'6':frappe.db.get_value(ops.LOCATION,self.r6,'rig'),
+                                            '9':frappe.db.get_value(ops.LOCATION,self.r9,'rig')}
 
     def reset_site(self):
         frappe.set_user('Administrator')
         frappe.conf['rig_operations_pilot'] = self.saved_gate
+        frappe.conf['rig_preview_slots'] = self.saved_slots
 
     def doc(self, doctype, **values):
         return frappe.get_doc({'doctype': doctype, **values}).insert(ignore_permissions=True)
@@ -43,6 +47,8 @@ class TestOperationsPilot(IntegrationTestCase):
         supervisor = self.user('Tool Pusher', self.r6)
         frappe.set_user(driller)
         self.assertFalse(frappe.has_permission(ops.ENTRY, 'create'))
+        locations = ops.workspace()['locations']
+        self.assertEqual([(x['id'], x['slot'], x['points']) for x in locations], [(self.r6,'6',['Rig','Daily Report'])])
         args = dict(kind='Drilling', request_key=str(uuid4()), activity_date=nowdate(), summary='QA Shift', amount='38.250', unit='m', duration_minutes=90, issues='QA obstacle')
         with self.assertRaises(frappe.PermissionError):
             ops.record_entry(self.r9, **args)
@@ -58,6 +64,7 @@ class TestOperationsPilot(IntegrationTestCase):
         with self.assertRaises(frappe.PermissionError):
             ops.close_safety(case, 'QA closure')
         frappe.set_user(manager)
+        self.assertTrue(all(x['points']==['Rig','HSE Incident'] for x in ops.workspace()['locations']))
         self.assertEqual(ops.close_safety(case, 'QA verified')['status'], 'Closed')
         with self.assertRaises(frappe.PermissionError):
             ops.close_safety(case, 'QA duplicate')
