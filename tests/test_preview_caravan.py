@@ -1,5 +1,6 @@
 """The site-handshake routes and explicit slot mapping do not weaken authorization."""
 import ast
+import re
 from collections import Counter
 from pathlib import Path
 import unittest
@@ -25,6 +26,16 @@ class CaravanPreviewTests(unittest.TestCase):
                     if isinstance(n, ast.FunctionDef) and any('allow_guest=True' in ast.unparse(d) for d in n.decorator_list)]
         self.assertEqual(guest_apis(BASE / 'animated_rigs.py'), [])
         self.assertEqual(guest_apis(BASE / 'preview_glass.py'), ['caravan_still'])
+
+    def test_single_rig_crop_is_exactly_allowlisted_and_uses_the_same_guard(self):
+        tree = ast.parse((BASE / 'animated_rigs.py').read_text())
+        rule = next(n.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id == 'MEDIA_NAME')
+        regex = re.compile(ast.literal_eval(rule.args[0]))
+        self.assertIsNotNone(regex.fullmatch('single-rig.webp'))
+        for name in ('single-rig.png', 'single-rig-2.webp', 'private/single-rig.webp'):
+            self.assertIsNone(regex.fullmatch(name))
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'frame')
+        self.assertEqual(ast.unparse(fn.body[0]), '_guard()')
 
     def test_diagram_never_grants_posting_signing_or_arbitrary_fields(self):
         tree = ast.parse((BASE / 'diagram_entries.py').read_text())
