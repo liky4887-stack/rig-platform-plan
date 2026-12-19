@@ -1,30 +1,29 @@
-# rig-platform-plan
+# Rig Platform | الباك إند
 
-Docs-first repo for the 12-rig platform plan review (v3.12 with the corrected v3.13 view).
-The review file is `data/source/consolidated-review-plan-v3-12.md`. It is a review of the plan, not the plan. Plan v3.12 itself is not in this repo (OPEN).
+تطبيق Frappe يعمل على ERPNext v16 لإدارة قاعدة اللهيب و12 حفارة. هذا المستودع يحتوي كود الباك إند الفعلي على فرع `main`. [الفرونت إند في مستودع خاص مستقل](https://github.com/liky4887-stack/rig-platform-frontend).
 
-Every number or rule cites a line of the review as `L<n>`. Labels: MEASURED (computed here and shown by a run), INFERENCE, OPEN (not decided in the file).
+## افتح الكود أو الوثائق
 
-## Layout
-- `rigplan/`: Python tools (cost break-even, schedule checker, decision/finding tracker, report, traceability generator). Stdlib only.
-- `apps/rig_platform/`: Frappe custom app for ERPNext v16 (custom app only, core never edited). Pure rules in `rig_platform/logic/`, DocTypes in `rig_platform/rig_platform/doctype/`.
-- `tests/`: unittest suite for tools and rules, plus static DocType JSON checks.
-- `docs/PLAN.md`: derived plan, stages, open decisions. `docs/SOURCES.md`: sources and licences. `docs/TRACEABILITY.md`: rule to line table.
-- `.github/`: CI. Job `toolkit` runs the unittest suite. Job `real-site` builds Frappe v16 + ERPNext v16 + this app on MariaDB and runs the app's tests (doctype/rig/test_rig.py). A result counts only when the Actions run page of the same SHA shows it.
+| تحتاج إلى | افتح |
+|---|---|
+| كود تطبيق الباك إند | [apps/rig_platform](apps/rig_platform/) |
+| واجهات API وأدوار Frappe | [api.py](apps/rig_platform/rig_platform/api.py)، [permissions.py](apps/rig_platform/rig_platform/permissions.py)، [hooks.py](apps/rig_platform/rig_platform/hooks.py) |
+| سجلات ERPNext التي يعرّفها التطبيق | [DocTypes](apps/rig_platform/rig_platform/rig_platform/doctype/) |
+| ربط الفرونت إند | [frontend.lock.json](frontend.lock.json)، [طريقة تجهيز النسخة المربوطة](docs/FRONTEND_PAIR_STAGING.md) |
+| وثائق العمل الحالية | [ابدأ من هنا](docs/README.md) |
 
-## Use
-    python3 -m unittest discover -s tests -t .
-    python3 -m rigplan check
-    python3 -m rigplan breakeven --asks 120000 120000
-    python3 -m rigplan schedule
-    python3 -m rigplan track due --as-of 2026-12-07
-    python3 -m rigplan report --lang ar --out status.md   # Arabic is the default, --lang en for English
+## ما الذي يعمل الآن؟
 
-## Rules
-Nothing merges to main without the owner's written approval. Feature branches only. Open items are listed in `docs/PLAN.md` section 5; placeholders (`app_email`, `app_license`, roles, rates, rig list) are marked OPEN in the code.
+- كود الباك إند والربط في `main`، مع نسخة الفرونت إند المثبتة في ملف الربط. آخر معاينة مشتركة كانت خاصة ومؤقتة وانتهت. هذا الرابط مستودع للكود، وليس رابط ERPNext شغّالاً أو مكان حفظ سجلات الشركة.
+- توجد دفعة أحدث على فروع اختبار خاصة منفصلة: دخول الحفّار لحفارته، إغلاق حالة السلامة بدور المدير، وتوثيق النقل والاستلام والاستخدام. نجحت اختبارات هذه الدفعة؛ لم تُدمج هنا، ولم تُنشر ولم تستورد بيانات حقيقية. اقرأ [حالة المشروع](docs/STATUS.md) للحدود الدقيقة.
+- لا تعدّ نسخ الواجهة القديمة المضمّنة في مسار الاختبار واجهة ثانية. المتصفح في النسخة المربوطة يأخذ واجهته من المستودع المستقل؛ تبقى 14 نسخة قديمة للاختبار المستقل إلى أن يتوفر مسار قراءة خاص ومحدود ويُختبر الحذف.
 
-## Current state (v32)
-- `docs/ACCOUNTING.md`: every item with status BUILT / UNMEASURED / MEASURED / OPEN. Read this first.
-- `docs/ROADMAP.md`: everything added to the plan, none deleted. `docs/OWNER_ADDED.md`: owner scope. `docs/BI_DEPLOY.md`, `docs/BACKUP_DRILL.md`: procedures, NOT measured.
-- UI: Arabic first (RTL), English switch. Automation never signs a report and never approves a proposal or decision.
-- Real-site proof: the CI job `real-site` and its artifact `real-site-screenshots`. Local tests do not prove it.
+## الاختبارات
+
+```sh
+python -m unittest discover -s tests -t . -v
+```
+
+اختبارات Frappe وERPNext الأصلية على MariaDB تعمل في GitHub Actions داخل موقع اختبار فقط. لا تضع بيانات الشركة أو بيانات الدخول أو الصور الخاصة في Git أو مخرجات الاختبار.
+
+الوثائق القديمة أُزيلت من عرض العمل الحالي. تبقى النسخ التاريخية قابلة للاسترجاع من سجل Git؛ لم تُحذف الفروع أو تُكتب تواريخها من جديد.
