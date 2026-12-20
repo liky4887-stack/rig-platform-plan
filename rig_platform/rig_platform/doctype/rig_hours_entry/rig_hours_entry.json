@@ -1,0 +1,92 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Hours Entry",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "field_order": [
+  "rig",
+  "person",
+  "rate_tier",
+  "hours",
+  "entry_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "rig",
+   "fieldtype": "Link",
+   "label": "Rig",
+   "options": "Rig",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "person",
+   "fieldtype": "Link",
+   "label": "Person",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate_tier",
+   "fieldtype": "Link",
+   "label": "Rate tier",
+   "options": "Rate Tier",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hours",
+   "fieldtype": "Float",
+   "label": "Hours",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "entry_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

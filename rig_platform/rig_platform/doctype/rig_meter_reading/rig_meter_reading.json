@@ -1,0 +1,97 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Meter Reading",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "track_changes": 1,
+ "allow_rename": 0,
+ "field_order": [
+  "maintenance_rule",
+  "rig",
+  "asset",
+  "reading_date",
+  "meter_hours",
+  "evidence_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "maintenance_rule",
+   "fieldtype": "Link",
+   "label": "Maintenance Rule",
+   "options": "Maintenance Rule",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "rig",
+   "fieldtype": "Link",
+   "label": "Rig",
+   "options": "Rig",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Asset",
+   "options": "Asset",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "reading_date",
+   "fieldtype": "Date",
+   "label": "Reading date",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "meter_hours",
+   "fieldtype": "Float",
+   "label": "Cumulative meter hours",
+   "precision": "2",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "evidence_note",
+   "fieldtype": "Small Text",
+   "label": "Source or service reference",
+   "reqd": 1,
+   "description": "Record the reading source or a service reference. Do not enter passwords or personal data."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 0,
+   "create": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0,
+   "create": 1
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "reading_date",
+ "sort_order": "DESC"
+}

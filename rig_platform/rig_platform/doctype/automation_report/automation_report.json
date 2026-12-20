@@ -1,0 +1,99 @@
+{
+ "doctype": "DocType",
+ "name": "Automation Report",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "field_order": [
+  "report_type",
+  "period_start",
+  "period_end",
+  "generated_on",
+  "alert_count",
+  "headline",
+  "summary"
+ ],
+ "fields": [
+  {
+   "fieldname": "report_type",
+   "fieldtype": "Select",
+   "label": "Report type",
+   "options": "Daily\nWeekly",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "label": "Period start",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "Period end",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "generated_on",
+   "fieldtype": "Datetime",
+   "label": "Generated on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "alert_count",
+   "fieldtype": "Int",
+   "label": "Alerts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "headline",
+   "fieldtype": "Small Text",
+   "label": "Headline",
+   "read_only": 1
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "JSON",
+   "label": "Summary",
+   "read_only": 1,
+   "description": "Made by the scheduler job (jobs.py). Nobody edits it by hand."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ]
+}

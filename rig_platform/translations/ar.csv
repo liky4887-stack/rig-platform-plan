@@ -1,0 +1,239 @@
+AI-drafted,صياغة آلية
+Activity,نشاط
+Alerts,التنبيهات
+Approved,معتمد
+Automation Report,تقرير آلي
+Being prepared,قيد التجهيز
+Certificate,الشهادة
+Certificate number,رقم الشهادة
+Changed at,وقت التغيير
+Class,الفئة
+Client ID,معرّف العميل
+Closed,مغلق
+Code,الرمز
+Code Class,فئة رمز العملية
+Contractor,المقاول
+Controlled Document,وثيقة مضبوطة
+Copilot Proposal,مقترح المساعد
+Crew,الطاقم
+Crew Certificate,شهادة طاقم
+Crew and safety,الطاقم والسلامة
+Crew on board,الطاقم على الحفارة
+Daily,يومي
+Daily Report,تقرير يومي
+Daily Report Activity,نشاط التقرير اليومي
+Daily Report Crew,طاقم التقرير اليومي
+Date,التاريخ
+Days since last lost time accident,أيام منذ آخر حادث ضياع وقت
+Decided by,قرار بواسطة
+Description,الوصف
+Document kind,نوع الوثيقة
+Down,توقف
+Downtime hours,ساعات التوقف
+Empl ID No.,رقم الموظف
+Environmental,بيئي
+Equipment,معدات
+Equipment certificate,شهادة معدة
+Expiry date,تاريخ الانتهاء
+File,الملف
+Fingerprint,البصمة
+First aid,إسعاف أولي
+From,من
+Generated on,وقت الإنشاء
+HSE Incident,حادث سلامة
+Headline,العنوان
+Hours,الساعات
+Hours standby,ساعات الانتظار
+Hours w/ contractor D.P.,ساعات مع مشرف المقاول
+Hours w/ operator D.P.,ساعات مع مشرف المشغّل
+Hours without D.P.,ساعات بدون مشرف
+Hrs,س
+IADC Code,رمز IADC
+IADC operation code (1-34),رمز عملية IADC (1-34)
+Idle,متوقفة
+Incident date,تاريخ الحادث
+Incident status,حالة الحادث
+Incident type,نوع الحادث
+Injured in this tour?,إصابة في هذه الوردية؟
+Injured initially?,إصابة في البداية؟
+Inspection report,تقرير فحص
+Item,صنف
+Kind,النوع
+Last service date,تاريخ آخر صيانة
+Lost days,أيام ضائعة
+Lost time,وقت ضائع
+Maintenance Rule,قاعدة صيانة
+Medical,فحص طبي
+Medical treatment,علاج طبي
+Name,الاسم
+Near miss,حادث وشيك
+Note,ملاحظة
+On hand,المتوفر
+Open,مفتوح
+Operating,قيد التشغيل
+Operation,عملية
+Operation code,رمز العملية
+Operator,المشغّل
+Operator's rep. (name),ممثل المشغّل (الاسم)
+Other,أخرى
+Other report sections,أقسام التقرير الأخرى
+Other sections (JSON),أقسام أخرى (JSON)
+Part code,رمز القطعة
+Part name,اسم القطعة
+Part used,القطعة المستخدمة
+Pending,معلّق
+Period end,نهاية الفترة
+Period start,بداية الفترة
+Person,الشخص
+Pilot rig,حفارة تجريبية
+Procedure,إجراء
+Productive,منتج
+Proposal,المقترح
+Rate,السعر
+Rate Tier,شريحة السعر
+Rate tier,شريحة السعر
+Rejected,مرفوض
+Remarks,ملاحظات
+Reopen reason,سبب إعادة الفتح
+Reorder level,حد إعادة الطلب
+Repair Log,سجل إصلاح
+Repair cost,تكلفة الإصلاح
+Repair date,تاريخ الإصلاح
+Repair note,ملاحظة الإصلاح
+Report No.,رقم التقرير
+Report type,نوع التقرير
+Requested by,مقدّم الطلب
+Revision,المراجعة
+Rig,حفارة
+Rig Approver,معتمد المقترحات
+Rig Client,عميل الحفار
+Rig Company Man,ممثل الشركة على الحفارة
+Rig Hours Entry,تسجيل ساعات الحفارة
+Rig Platform,منصة الحفارات
+Rig Status Change,تغيير حالة الحفارة
+Rig Viewer,مطّلع على الحفارات
+RigPass,ريج باس
+Service interval (hours),فترة الصيانة (ساعات)
+Signature,التوقيع
+Signed by,وقّعه
+Signer role,دور الموقّع
+Signing app build,إصدار تطبيق التوقيع
+Source records,السجلات المصدرية
+Spare Part,قطعة غيار
+Standby,انتظار
+Status,الحالة
+Sub-activity,نشاط فرعي
+Summary,الملخص
+Tier,الشريحة
+Time log,سجل الوقت
+Time log and daywork,سجل الوقت وساعات العمل
+Title,العنوان
+To,إلى
+Toolpusher,مشرف الحفر
+Total daywork,إجمالي ساعات العمل
+Tour,الوردية
+Tour 1,الوردية 1
+Tour 2,الوردية 2
+Tour 3,الوردية 3
+Unit cost,تكلفة الوحدة
+Valid until,صالحة حتى
+Visible to the client,ظاهرة للعميل
+Weekly,أسبوعي
+Well No. / Well Name,رقم البئر / اسم البئر
+Well control,التحكم في البئر
+Asset,الأصل
+Depth,العمق
+Hook load,حمل الخطاف
+Platform field,حقل المنصة
+Pump pressure,ضغط المضخة
+Rotary speed,سرعة الدوران
+WITSML Curve Map,ربط منحنيات WITSML
+WITSML mnemonic,اسم منحنى WITSML
+Crew Member,عضو طاقم
+Person name,اسم الشخص
+Position,المسمى الوظيفي
+On board,على متن الحفار
+Off rig,خارج الحفار
+Location,الموقع
+Rig type,نوع الحفار
+Land,بري
+Jack-up,ذاتي الرفع
+Drillship,سفينة حفر
+Approved at,تاريخ الاعتماد
+Approved by,المعتمِد
+Company,الشركة
+Company currency,عملة الشركة
+Cost at posting,التكلفة عند الترحيل
+Cost center,مركز التكلفة
+Cost reversed,التكلفة المعكوسة
+Maintenance company,شركة الصيانة
+Maintenance cost center,مركز تكلفة الصيانة
+Maintenance expense account,حساب مصروف الصيانة
+Maintenance order,أمر الصيانة
+Maintenance rule,خطة الصيانة
+Maintenance warehouse,مستودع الصيانة
+Part item,صنف قطعة الغيار
+Quantity,الكمية
+Request key,معرّف الطلب
+Reversal reason,سبب عكس القيد
+Rig Maintenance Order,أمر صيانة الحفارة
+Rig Maintenance Reversal,عكس صرف صيانة الحفارة
+Signed daily report,التقرير اليومي الموقّع
+Signed report activity,نشاط التقرير الموقّع
+Stock issue,مستند صرف المخزون
+Stock return,مستند إرجاع المخزون
+Stock unit,وحدة المخزون
+Warehouse,المستودع
+Work performed,العمل المنفّذ
+Use the rig maintenance workflow. Posted records can only be corrected by a reversal.,استخدم مسار صيانة الحفارة. تصحيح السجلات المرحّلة يتم بقيد عكسي فقط.
+You do not have access to this maintenance action.,ليس لديك صلاحية لهذه العملية.
+"Configure the rig's maintenance company, warehouse, expense account and cost center first.",اضبط شركة الصيانة والمستودع وحساب المصروف ومركز التكلفة للحفارة أولاً.
+"Use an active operational warehouse, expense account and cost center in the rig's company. Transit and rejected stock cannot be issued.",اختر مستودع تشغيل وحساب مصروف ومركز تكلفة نشطة ضمن شركة الحفارة. لا يُصرف مخزون قيد النقل أو مرفوض.
+Perpetual inventory must be enabled for the maintenance company.,فعّل نظام الجرد المستمر لشركة الصيانة أولاً.
+Quantity must be a positive whole number in the stock unit.,أدخل كمية صحيحة موجبة بوحدة المخزون.
+"Use an active stock item without serial or batch tracking, with negative stock disabled.",اختر صنف مخزون نشطاً بلا تتبع تسلسلي أو دُفعات، ولا يسمح بالمخزون السالب.
+"Select a maintenance rule and a signed, non-future daily report for this rig.",اختر خطة صيانة وتقريراً يومياً موقّعاً لهذه الحفارة بتاريخ غير مستقبلي.
+Select an activity from the signed daily report.,اختر نشاطاً من التقرير اليومي الموقّع.
+Link this maintenance rule to an ERPNext asset first.,اربط خطة الصيانة بأصل في ERPNext أولاً.
+"Select a maintenance rule linked to a submitted, serviceable asset in the rig's company.",اختر خطة صيانة مرتبطة بأصل معتمد وقابل للصيانة في شركة الحفارة.
+{0} is required (1 to 1000 characters).,حقل {0} مطلوب (من 1 إلى 1000 حرف).
+Invalid maintenance request key. Reload the form and try again.,معرّف طلب الصيانة غير صالح. أعد تحميل النموذج وحاول مرة أخرى.
+That request key is already in use for a different work order.,معرّف الطلب مستخدم لأمر صيانة آخر.
+A different rig approver must act on this maintenance order.,يجب أن يتولى أمر الصيانة معتمِد غير مقدّم الطلب.
+The stock ledger did not show the requested movement. Nothing was posted.,حركة المخزون لا تطابق الطلب. لم يُرحّل شيء.
+The finance posting does not match the rig's company and cost center.,القيد المالي لا يطابق شركة الحفارة ومركز التكلفة.
+The stock value and balanced financial posting did not reconcile. Nothing was posted.,قيمة المخزون لا تطابق القيد المالي المتوازن. لم يُرحّل شيء.
+The rig's posting setup changed. Create a new maintenance order under the current setup.,تغيّر إعداد الترحيل للحفارة. أنشئ أمر صيانة جديداً بالإعداد الحالي.
+The asset or stock unit changed. Create a new maintenance order before posting.,تغيّر الأصل أو وحدة المخزون. أنشئ أمر صيانة جديداً قبل الترحيل.
+Only a posted maintenance order can be reversed.,يمكن عكس أمر الصيانة بعد ترحيله فقط.
+The original company currency or stock unit has changed. Ask Finance to reconcile this voucher.,تغيّرت عملة الشركة الأصلية أو وحدة المخزون. اطلب من المالية مطابقة المستند.
+The return does not exactly offset the original stock and finance posting. Nothing was reversed.,الإرجاع لا يطابق حركة المخزون والقيد المالي الأصليين. لم يُعكس شيء.
+Approve or reverse using your signed-in rig platform session.,نفّذ الاعتماد أو العكس من جلسة دخولك إلى منصة الحفارات.
+Configure the standard ERPNext stock entry type for {0} before posting.,اضبط نوع حركة المخزون القياسي في ERPNext للعملية {0} قبل الترحيل.
+Open the rig platform directly to approve or reverse this order.,افتح منصة الحفارات مباشرة لاعتماد هذا الأمر أو عكسه.
+Rig Meter Reading,قراءة عدّاد المعدّة
+Use equipment hour meter,استخدم عدّاد ساعات المعدّة
+Reading date,تاريخ القراءة
+Cumulative meter hours,ساعات العدّاد التراكمية
+Source or service reference,المصدر أو مرجع الصيانة
+"When enabled, use recorded meter hours only. A reading is required on the last service date.",لما تفعّل الخيار، الحساب يعتمد على ساعات العدّاد المسجلة فقط. لازم قراءة بتاريخ آخر صيانة.
+Record the reading source or a service reference. Do not enter passwords or personal data.,سجّل مصدر القراءة أو مرجع الصيانة. لا تدخل كلمات مرور أو بيانات شخصية.
+An equipment meter reading cannot be edited.,ما تقدرش تعدّل قراءة عدّاد المعدّة.
+An equipment meter reading cannot be deleted.,ما تقدرش تمسح قراءة عدّاد المعدّة.
+Enable equipment hour meter on a maintenance rule linked to a submitted asset.,فعّل عدّاد الساعات في قاعدة صيانة مربوطة بأصل معتمد.
+The reading date must be between the last service date and today.,تاريخ القراءة لازم يكون بين آخر صيانة واليوم.
+Enter cumulative hours as a non-negative number with up to two decimal places.,أدخل ساعات تراكمية غير سالبة وبحد أقصى خانتين عشريتين.
+Enter the source or service reference.,أدخل المصدر أو مرجع الصيانة.
+Record the meter reading on the last service date before adding later readings.,سجّل قراءة يوم آخر صيانة قبل إضافة قراءات بعده.
+Enter a later reading date and a counter value that does not go backwards.,أدخل تاريخ قراءة أحدث وقيمة عدّاد ما تنقصش.
+Equipment hour meter tracking requires a submitted asset and a positive interval.,متابعة عدّاد ساعات المعدّة تحتاج أصل معتمد وفترة صيانة أكبر من صفر.
+"This meter already has readings. Keep its rig, asset and measurement method unchanged.",العدّاد هذا فيه قراءات. خلّي الحفّارة والأصل وطريقة القياس زي ما هي.
+The last service date cannot be in the future for equipment meter tracking.,تاريخ آخر صيانة ما يكونش في المستقبل في متابعة عدّاد المعدّة.
+The last service date cannot move backwards with equipment meter tracking.,ما تقدرش ترجع تاريخ آخر صيانة لوراء في متابعة عدّاد المعدّة.
+Select an asset that belongs to the rig's maintenance company.,اختَر أصل يتبع نفس شركة صيانة الحفّارة.
+Sign In,تسجيل الدخول
+Welcome! Please sign in to continue.,أهلاً بك. سجّل الدخول للمتابعة.
+Email,البريد الإلكتروني
+Password,كلمة المرور
+Continue,متابعة
+"Invalid credentials, try again.",بيانات الدخول غير صحيحة. حاول مرة أخرى.

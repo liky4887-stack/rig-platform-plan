@@ -1,0 +1,121 @@
+{
+ "doctype": "DocType",
+ "name": "Rig",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "naming_rule": "By fieldname",
+ "autoname": "field:rig_name",
+ "field_order": [
+  "rig_name",
+  "current_status",
+  "rig_type",
+  "location",
+  "is_pilot_rig",
+  "maintenance_company",
+  "maintenance_warehouse",
+  "maintenance_expense_account",
+  "maintenance_cost_center"
+ ],
+ "fields": [
+  {
+   "fieldname": "rig_name",
+   "fieldtype": "Data",
+   "label": "Rig",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "current_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Operating\nBeing prepared\nIdle",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Review L42: every rig is always in one of three states."
+  },
+  {
+   "fieldname": "rig_type",
+   "fieldtype": "Select",
+   "label": "Rig type",
+   "options": "Land\nJack-up\nDrillship\nOther",
+   "in_list_view": 1,
+   "description": "Owner's sketch (2026-12-03): the rigs tree shows the type. The option list is a default set (open until the owner gives his fleet's types)."
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "in_list_view": 1,
+   "description": "Owner's sketch (2026-12-03): the rigs tree shows the location. Free text for now."
+  },
+  {
+   "fieldname": "is_pilot_rig",
+   "fieldtype": "Check",
+   "label": "Pilot rig",
+   "description": "Review L79: R1 pilots on one rig. Which rig is decision D7 (open)."
+  },
+  {
+   "fieldname": "maintenance_company",
+   "fieldtype": "Link",
+   "label": "Maintenance company",
+   "options": "Company",
+   "description": "ERPNext company used for maintenance part postings."
+  },
+  {
+   "fieldname": "maintenance_warehouse",
+   "fieldtype": "Link",
+   "label": "Maintenance warehouse",
+   "options": "Warehouse",
+   "description": "Leaf warehouse used for this rig’s maintenance stock."
+  },
+  {
+   "fieldname": "maintenance_expense_account",
+   "fieldtype": "Link",
+   "label": "Maintenance expense account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "maintenance_cost_center",
+   "fieldtype": "Link",
+   "label": "Maintenance cost center",
+   "options": "Cost Center"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

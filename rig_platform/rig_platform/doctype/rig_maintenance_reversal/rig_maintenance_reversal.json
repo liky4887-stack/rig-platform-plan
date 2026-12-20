@@ -1,0 +1,92 @@
+{
+ "doctype": "DocType",
+ "name": "Rig Maintenance Reversal",
+ "module": "Rig Platform",
+ "engine": "InnoDB",
+ "custom": 0,
+ "track_changes": 1,
+ "is_submittable": 1,
+ "allow_rename": 0,
+ "field_order": [
+  "maintenance_order",
+  "rig",
+  "reason",
+  "stock_entry",
+  "currency",
+  "reversed_cost"
+ ],
+ "fields": [
+  {
+   "fieldname": "maintenance_order",
+   "fieldtype": "Link",
+   "label": "Maintenance order",
+   "options": "Rig Maintenance Order",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rig",
+   "fieldtype": "Link",
+   "label": "Rig",
+   "options": "Rig",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reversal reason",
+   "reqd": 1
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stock return",
+   "options": "Stock Entry",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Company currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reversed_cost",
+   "fieldtype": "Currency",
+   "label": "Cost reversed",
+   "options": "currency",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Company Man",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Approver",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  },
+  {
+   "role": "Rig Viewer",
+   "read": 1,
+   "report": 1,
+   "export": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC"
+}
