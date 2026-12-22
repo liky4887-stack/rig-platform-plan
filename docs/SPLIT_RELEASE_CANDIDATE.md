@@ -1,0 +1,5 @@
+# Split Rig Platform candidate
+
+`split-release.lock.json` pins the matching frontend and Hosting Lab commit pair to this backend revision. CI checks the immutable commits, the 21 frontend point-to-hosting adapter mappings, the 20 mirrored parent types and two Daily Report child types, and the proposed 23rd private reference. It also ensures the protected art is not carried in the public frontend repository. This verifies the code contract, not production access, complete live data, or a safe production rollout.
+
+Do not install the native Rig app as part of this split architecture. Native ERPNext remains the authority for ledger posting, stock, attachments, audit and permissions. The Cloudflare replacement needs its authenticated artwork binding and the Hosting Lab reader needs individually authenticated identity, approved slot mappings and native permission enforcement. Production record entry, full provider replacement/restore, release CI gates and final exact cross-store creation and cleanup must be verified separately. No production deployment, record write or runtime credential change is made by this pin update.

@@ -113,3 +113,31 @@ jobs:
             screenshots/debug.txt
             screenshots/drill.txt
           if-no-files-found: warn
+  split-release-pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: pins
+        name: Load and validate immutable candidate pins
+        run: |
+          jq -er '.frontend.revision | select(test("^[a-f0-9]{40}$")) | "frontend=" + .' split-release.lock.json >> "$GITHUB_OUTPUT"
+          jq -er '.hostingLab.revision | select(test("^[a-f0-9]{40}$")) | "hosting=" + .' split-release.lock.json >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: liky4887-stack/rig-platform-frontend
+          ref: ${{ steps.pins.outputs.frontend }}
+          path: pinned-frontend
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: liky4887-stack/hosting-lab
+          ref: ${{ steps.pins.outputs.hosting }}
+          path: pinned-hosting-lab
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check_split_release.mjs pinned-frontend pinned-hosting-lab
